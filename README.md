@@ -87,7 +87,7 @@ As with the previous section, you can find a detailed step-by-step guide **[ther
 
 > Before choosing the address, I opened my router's web interface and checked its DHCP range. My router assigns addresses from `192.168.1.100` to `192.168.1.249`. Addresses from `192.168.1.1` to `192.168.1.99` are outside this range and are not automatically assigned by DHCP.
 
-[Routers DHCP Range](https://github.com/MikeMilenk/adguard/blob/4881549e8657d88b17f935b7cd6c496f851c9bbc/images/1.2.3%20-%20Routers%20DHCP%20Range.png) ([image](https://github.com/MikeMilenk/adguard/raw/4881549e8657d88b17f935b7cd6c496f851c9bbc/images/1.2.3%20-%20Routers%20DHCP%20Range.png))
+[Routers DHCP Range](https://github.com/MikeMilenk/Adguard-Home-Deployment/blob/4881549e8657d88b17f935b7cd6c496f851c9bbc/images/1.2.3%20-%20Routers%20DHCP%20Range.png)
 
 ### 2.2 Storage Configuration
 
