@@ -1,4 +1,5 @@
-# Jellyfin-Deployment
+# Jellyfin Deployment
+
 This project documents how to set up a self-hosted media server using Ubuntu Server on Proxmox, with Jellyfin, Docker, and media automation tools.
 
 This is a fairly extensive guide that requires time, patience, and some understanding of the process.
@@ -98,8 +99,118 @@ As with the previous section, you can find a detailed step-by-step guide **[ther
 
 Then create a username and password and skip Ubuntu Pro option. Install OpenSSH server, snaps leave the default. Start the Ubuntu Server installation and reboot the virtual machine once the installation is complete.
 
-After installation, remove the ISO image so the VM boots from its virtual disk instead:
+After installation, remove the ISO image so the VM boots from its virtual disk instead: **VM** → **Hardware** → **CD/DVD Drive** → **Remove**
+
+## 3. Attach the Media HDD
+
+My media server uses a dedicated physical HDD instead of storing movies and TV shows on the virtual system disk.
+
+You can add the disk: **VM** → **Add** → **Hard Disk** → select **Storage** and **Size**
+
+> My setup was a little more complicated because I had one physical 8 TB HDD that I wanted to share between multiple VMs. I decided to split the drive into 3 separate partitions, each intended for a different purpose and VM.
+
+### 3.1 Prepare the HDD on the Proxmox Host
+
+Before making any changes, identify the correct physical disk on the Proxmox host. Check its model, capacity, filesystem, and UUID:
+
+```bash
+lsblk -f
+```
+
+Since I wanted to use one HDD across multiple VMs, I had to backup and partition the physical drive first. This is different from simply attaching an entire disk through the Proxmox GUI.
+
+
+
+
+
+
+
+### 3.2 Attach a Partition to the VM
+
+Because the HDD was divided into separate partitions, I could not use the regular Proxmox GUI procedure described above to attach the individual partitions.
+
+First, identify the partition you want to assign to the VM:
+
+```bash
+lsblk -f
+```
+
+Use a stable identifier from `/dev/disk/by-id/` rather than relying on a device name such as `/dev/sdb`.
+
+For example, to attach a partition to VM `113`, use:
+
+```bash
+qm set 113 --scsi1 /dev/disk/by-id/<disk-id>-partX,backup=0
+```
+
+Replace `<disk-id>-partX` with the actual identifier of your HDD partition.
+
+In this example, `scsi1` is the additional disk device assigned to the VM. The existing virtual system disk remains on `scsi0`.
+
+After attaching the partition, start the VM.
+
+## 3.3 Set Up the Disk Inside Ubuntu
+
+Once Ubuntu Server is installed and the VM is running, open its terminal and execute:
+
+```bash
+lsblk -f
+```
+
+This displays the available block devices, filesystems, labels, UUIDs, and mount points. We will use this information to identify the attached media disk and configure it for mounting.
+
+In my actual deployment, the media disk appeared inside Ubuntu as `/dev/sdb`.
+
+> **Important:** `/dev/sdb` is the device name observed inside my VM. Always check your own output before running disk commands. In my setup, the Ubuntu system disk appeared as `/dev/sda`, while the attached media disk appeared as `/dev/sdb`. Your device names may be different.
+
+Create a directory that will be used as the mount point:
+
+```bash
+sudo mkdir -p /mnt/jellyfin
+```
+
+### 3.4 Configure Automatic Mounting
+
+To make sure the media disk is mounted automatically whenever Ubuntu starts, we need to add an entry to `/etc/fstab`.
+
+First, get the UUID of the media disk:
+
+```bash
+sudo blkid
+```
+
+Open the fstab file:
+
+```bash
+sudo nano /etc/fstab
+```
+
+Add the following line:
 
 ```text
-VM → Hardware → CD/DVD Drive → Do not use any media
+UUID=4bfaa8e7-5863-440c-970f-3508d8d18a57 /mnt/jellyfin ext4 defaults,nofail 0 2
 ```
+
+Save the file and exit the editor.
+
+Now test the configuration without rebooting:
+
+```bash
+sudo mount -a
+```
+
+Verify that the disk is mounted:
+
+```bash
+findmnt /mnt/jellyfin
+```
+
+If the command shows the media disk mounted at `/mnt/jellyfin`, the configuration is working.
+
+## 3.5 Configure VM Automatic Startup in Proxmox
+
+Finally, make sure the Jellyfin VM starts automatically whenever the Proxmox host reboots.
+
+In the Proxmox interface:
+
+**VM 113 → Options → Start at boot:** `Yes`
