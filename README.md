@@ -25,48 +25,60 @@ If you need help creating and configuring a virtual machine in Proxmox, you can 
 
 Below, I'll highlight the key settings I used when creating and configuring my new Jellyfin server VM.
 
-### 1.1 OS
+## OS
 
-- Storage: `local`
-- ISO Image: `ubuntu-24.04.4-live-server-amd64.iso`
-- Type: `Linux`
-- Version: `Latest`
+| Setting | Value |
+|---|---|
+| Storage | `local` |
+| ISO Image | `ubuntu-24.04.4-live-server-amd64.iso` |
+| Type | `Linux` |
+| Version | `Latest` |
 
-### 1.2 System
+## System
 
-- Graphic Card: `Default`
-- Machine: `q35`
-- SCSI Controller: `VirtIO SCSI single`
-- QEMU Agent: `Enabled`
-- BIOS: `OVMF (UEFI)`
-- Add EFI Disk: `Enabled`
-- EFI Storage: `local-lvm`
-- Pre-Enrolled Keys: `Disabled`
-- Add TPM: `Disabled`
+| Setting | Value |
+|---|---|
+| Graphic Card | `Default` |
+| Machine | `q35` |
+| SCSI Controller | `VirtIO SCSI single` |
+| QEMU Agent | `Enabled` |
+| BIOS | `OVMF (UEFI)` |
+| Add EFI Disk | `Enabled` |
+| EFI Storage | `local-lvm` |
+| Pre-Enrolled Keys | `Disabled` |
+| Add TPM | `Disabled` |
 
-### 1.3 Disks
+## Disks
 
-- Bus/Device: `SCSI 0`
-- Storage: `local-lvm` (where the VM's virtual disk is stored)
-- Disk Size: `64 GiB`
-- Cache: `Default (No Cache)`
-- Discard: `Enabled`
-- IO Thread: `Enabled`
+| Setting | Value |
+|---|---|
+| Bus/Device | `SCSI 0` |
+| Storage | `local-lvm` |
+| Disk Size | `64 GiB` |
+| Cache | `Default (No Cache)` |
+| Discard | `Enabled` |
+| IO Thread | `Enabled` |
 
-### 1.4 CPU
+## CPU
 
-- Sockets: `1`
-- Cores: `2`
-- Type: `host`
+| Setting | Value |
+|---|---|
+| Sockets | `1` |
+| Cores | `2` |
+| Type | `host` |
 
-### 1.5 Memory
+## Memory
 
-- Memory: `4096 MiB` (4GB)
+| Setting | Value |
+|---|---|
+| Memory | `4096 MiB` (4 GB) |
 
-### 1.6 Network
+## Network
 
-- Bridge: `vmbr0`
-- Model: `VirtIO (paravirtualized)`
+| Setting | Value |
+|---|---|
+| Bridge | `vmbr0` |
+| Model | `VirtIO (paravirtualized)` |
 
 
 After reviewing these settings, I created the VM and proceeded with the Ubuntu Server installation.
