@@ -48,7 +48,7 @@ Below, I'll highlight the key settings I used when creating and configuring my n
 
 - Bus/Device: `SCSI 0`
 - Storage: `local-lvm` (where the VM's virtual disk is stored)
-- Disk Size: `32 GiB`
+- Disk Size: `64 GiB`
 - Cache: `Default (No Cache)`
 - Discard: `Enabled`
 - IO Thread: `Enabled`
@@ -92,7 +92,7 @@ As with the previous section, you can find a detailed step-by-step guide **[ther
 
 ### 2.2 Storage Configuration
 
-- Use the entire 32 GB virtual disk.
+- Use the entire 64 GB virtual disk.
 - LVM group: `Disabled`
 
 > **NOTE: The dedicated media HDD will be configured separately later. Do not format it during the Ubuntu installation!**
@@ -214,3 +214,71 @@ Finally, make sure the Jellyfin VM starts automatically whenever the Proxmox hos
 In the Proxmox interface:
 
 **VM 113 → Options → Start at boot:** `Yes`
+
+## 4 Jellyfin Installation
+
+I installed Jellyfin directly on Ubuntu Server instead of running it inside a Docker container. Both installation methods are fine. Choose whichever approach works best for your setup.
+
+I chose this approach because Jellyfin is the main media server, and running it as a native system service keeps its installation and management straightforward. Docker is used separately for the **"ARR"** media automation  tools (Prowlarr, Radarr, Sonarr).
+
+### 4.1 Preparing for the Installation
+
+> I followed the [official installation guide](https://jellyfin.org/docs/general/installation/linux/?utm_source=chatgpt.com) for Ubuntu.
+
+First, lets update the package list and install **curl**, which we'll use to download the installation script:
+
+```bash
+sudo apt update
+sudo apt install curl
+```
+
+We'll also use **sha256sum** to verify its integrity. It's included with Ubuntu by default as part of the `coreutils` package. Check whether it's installed by running:
+
+```bash
+sha256sum --version
+```
+
+If it's missing, install it:
+
+```bash
+sudo apt install coreutils
+```
+
+### 4.2 Download and Install Jellyfin
+
+Download Jellyfin installation script and its checksum file, then verify the download:
+
+```bash
+curl -s https://repo.jellyfin.org/install-debuntu.sh -O && \
+curl -s https://repo.jellyfin.org/install-debuntu.sh.sha256sum -O && \
+sha256sum -c install-debuntu.sh.sha256sum
+```
+
+If everything is correct, you should see: `install-debuntu.sh: OK`
+
+Run the script with administrator privileges. It will configure the official Jellyfin repository and install Jellyfin along with its required packages:
+
+```bash
+sudo bash install-debuntu.sh
+```
+
+> After verifying the checksum and completing the installation, I removed the downloaded installation files to keep my home directory clean. This step is optional and does not affect Jellyfin:
+  ```bash
+  rm install-debuntu.sh install-debuntu.sh.sha256sum
+  ```
+
+### 4.3 Start and Enable the Service
+
+Enable Jellyfin to start automatically at boot and start the service:
+
+```bash
+sudo systemctl enable --now jellyfin
+```
+
+Check its status:
+
+```bash
+sudo systemctl status jellyfin
+```
+
+In my case, Jellyfin was active and running successfully, and I could access its Web Interface using my local IP address and port `8096`.
