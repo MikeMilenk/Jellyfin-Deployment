@@ -282,3 +282,30 @@ sudo systemctl status jellyfin
 ```
 
 In my case, Jellyfin was active and running successfully, and I could access its Web Interface using my local IP address and port `8096`.
+
+![Jellyfin Status](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.3%20-%20Jellyfin%20Status.png)
+
+## 4.4 Initial Web Interface Configuration
+
+You can find a more detailed walkthrough of the Setup Wizard in the [official Jellyfin guide](https://jellyfin.org/docs/general/post-install/setup-wizard/?utm_source=chatgpt.com).
+
+Open a web browser on another device connected to your LAN by typing given IP and port `8096` which is default one. In my case it was: `192.168.1.229:8096`
+
+On the first visit, Jellyfin will display a welcome screen and launch the initial Setup Wizard. This setup consists a few simple steps:
+
+1. **Display Language**
+  ![Jellyfin Welcome Window](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.4.1%20-%20Jellyfin%20Welcome%20Window.png)
+
+3. **Administrator Account:** Create your administrator username and password.
+  ![Jellyfin Admin Creds Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.4.2%20-%20Jellyfin%20Admin%20Creds%20Setup.png)
+
+4. **Media Libraries:** Skip this step for now. We will create the required media folder structure and add the libraries manually in the next section.
+  ![Jellyfin Media Libraries Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.4.3%20-%20Jellyfin%20Media%20Libraries%20Setup.png)
+
+5. **Metadata Language**
+
+6. **Networking:** I left all settings at their default values. This section includes port mapping and additional network configuration options. For remote access, I'll install Tailscale directly on this Ubuntu Server which is simpler and more secure way to access Jellyfin remotely.
+
+Once you've done, you can sign in using your administrator credentials.
+
+![Jellyfin Login Page](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/2c1e25f9537b11c7fb5cb1946b1443380718fcf5/images/4.4.4%20-%20Jellyfin%20Login%20Page.png)
