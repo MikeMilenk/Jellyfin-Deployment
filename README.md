@@ -59,7 +59,7 @@ Below, I'll highlight the key settings I used when creating and configuring my n
 - Cores: `2`
 - Type: `host`
 
-## 1.5 Memory
+### 1.5 Memory
 
 - Memory: `4096 MiB` (4GB)
 
