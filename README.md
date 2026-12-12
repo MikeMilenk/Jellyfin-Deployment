@@ -323,14 +323,19 @@ Open a web browser on another device connected to your LAN by typing given IP an
 
 On the first visit, Jellyfin will display a welcome screen and launch the initial Setup Wizard. This setup consists a few simple steps:
 
-1. **Display Language**
-  ![Jellyfin Welcome Window](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.4.1%20-%20Jellyfin%20Welcome%20Window.png)
+<details>
+<summary><strong>1. Display Language</strong></summary>
+
+Select your preferred language for the rest of the setup.
+   
+![Jellyfin Welcome Window](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.4.1%20-%20Jellyfin%20Welcome%20Window.png)
 
 <details>
 <summary><strong>2. Administrator Account</strong></summary>
 
 Create your administrator username and password.
-  ![Jellyfin Admin Creds Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.4.2%20-%20Jellyfin%20Admin%20Creds%20Setup.png)
+
+![Jellyfin Admin Creds Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.4.2%20-%20Jellyfin%20Admin%20Creds%20Setup.png)
 
 </details>
 
