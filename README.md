@@ -25,18 +25,70 @@ If you need help creating and configuring a virtual machine in Proxmox, you can 
 
 Below, I'll highlight the key settings I used when creating and configuring my new Jellyfin server VM.
 
+## OS
 <details>
 <summary>OS</summary>
-
-Таблица настроек OS
-
+| Setting | Value |
+|---|---|
+| Storage | `local` |
+| ISO Image | `ubuntu-24.04.4-live-server-amd64.iso` |
+| Type | `Linux` |
+| Version | `Latest` |
 </details>
 
+## System
 <details>
 <summary>System</summary>
+| Setting | Value |
+|---|---|
+| Graphic Card | `Default` |
+| Machine | `q35` |
+| SCSI Controller | `VirtIO SCSI single` |
+| QEMU Agent | `Enabled` |
+| BIOS | `OVMF (UEFI)` |
+| Add EFI Disk | `Enabled` |
+| EFI Storage | `local-lvm` |
+| Pre-Enrolled Keys | `Disabled` |
+| Add TPM | `Disabled` |
+</details>
 
-Таблица настроек System
+## Disks
+<summary>Disks</summary>
 
+| Setting | Value |
+|---|---|
+| Bus/Device | `SCSI 0` |
+| Storage | `local-lvm` |
+| Disk Size | `64 GiB` |
+| Cache | `Default (No Cache)` |
+| Discard | `Enabled` |
+| IO Thread | `Enabled` |
+</details>
+
+## CPU
+<summary>CPU</summary>
+
+| Setting | Value |
+|---|---|
+| Sockets | `1` |
+| Cores | `2` |
+| Type | `host` |
+</details>
+
+## Memory
+<summary>Memory</summary>
+
+| Setting | Value |
+|---|---|
+| Memory | `4096 MiB` (4 GB) |
+</details>
+
+## Network
+<summary>Network</summary>
+| Setting | Value |
+|---|---|
+| Bridge | `vmbr0` |
+| Model | `VirtIO (paravirtualized)` |
 </details>
 
 
