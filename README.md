@@ -25,20 +25,22 @@ If you need help creating and configuring a virtual machine in Proxmox, you can 
 
 Below, I'll highlight the key settings I used when creating and configuring my new Jellyfin server VM.
 
-## OS
+
 <details>
-<summary>OS</summary>
+<summary><strong>OS</strong></summary>
+
 | Setting | Value |
 |---|---|
 | Storage | `local` |
 | ISO Image | `ubuntu-24.04.4-live-server-amd64.iso` |
 | Type | `Linux` |
 | Version | `Latest` |
+
 </details>
 
-## System
 <details>
-<summary>System</summary>
+<summary><strong>System</strong></summary>
+
 | Setting | Value |
 |---|---|
 | Graphic Card | `Default` |
@@ -50,10 +52,11 @@ Below, I'll highlight the key settings I used when creating and configuring my n
 | EFI Storage | `local-lvm` |
 | Pre-Enrolled Keys | `Disabled` |
 | Add TPM | `Disabled` |
+
 </details>
 
-## Disks
-<summary>Disks</summary>
+<details>
+<summary><strong>Disks</strong></summary>
 
 | Setting | Value |
 |---|---|
@@ -63,34 +66,38 @@ Below, I'll highlight the key settings I used when creating and configuring my n
 | Cache | `Default (No Cache)` |
 | Discard | `Enabled` |
 | IO Thread | `Enabled` |
+
 </details>
 
-## CPU
-<summary>CPU</summary>
+<details>
+<summary><strong>CPU</strong></summary>
 
 | Setting | Value |
 |---|---|
 | Sockets | `1` |
 | Cores | `2` |
 | Type | `host` |
+
 </details>
 
-## Memory
-<summary>Memory</summary>
+<details>
+<summary><strong>Memory</strong></summary>
 
 | Setting | Value |
 |---|---|
 | Memory | `4096 MiB` (4 GB) |
+
 </details>
 
-## Network
-<summary>Network</summary>
+<details>
+<summary><strong>Network</strong></summary>
+
 | Setting | Value |
 |---|---|
 | Bridge | `vmbr0` |
 | Model | `VirtIO (paravirtualized)` |
-</details>
 
+</details>
 
 After reviewing these settings, I created the VM and proceeded with the Ubuntu Server installation.
 
