@@ -330,6 +330,8 @@ Select your preferred language for the rest of the setup.
    
 ![Jellyfin Welcome Window](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.4.1%20-%20Jellyfin%20Welcome%20Window.png)
 
+</details>
+
 <details>
 <summary><strong>2. Administrator Account</strong></summary>
 
