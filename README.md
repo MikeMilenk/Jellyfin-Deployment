@@ -287,7 +287,7 @@ In my case, Jellyfin was active and running successfully, and I could access its
 
 ## 4.4 Initial Web Interface Configuration
 
-You can find a more detailed walkthrough of the Setup Wizard in the [official Jellyfin guide](https://jellyfin.org/docs/general/post-install/setup-wizard/?utm_source=chatgpt.com).
+> You can find a more detailed walkthrough of the Setup Wizard in the [official Jellyfin guide](https://jellyfin.org/docs/general/post-install/setup-wizard/?utm_source=chatgpt.com).
 
 Open a web browser on another device connected to your LAN by typing given IP and port `8096` which is default one. In my case it was: `192.168.1.229:8096`
 
