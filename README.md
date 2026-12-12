@@ -326,15 +326,40 @@ On the first visit, Jellyfin will display a welcome screen and launch the initia
 1. **Display Language**
   ![Jellyfin Welcome Window](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.4.1%20-%20Jellyfin%20Welcome%20Window.png)
 
-3. **Administrator Account:** Create your administrator username and password.
+<details>
+<summary><strong>2. Administrator Account</strong></summary>
+
+Create your administrator username and password.
   ![Jellyfin Admin Creds Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.4.2%20-%20Jellyfin%20Admin%20Creds%20Setup.png)
 
-4. **Media Libraries:** Skip this step for now. We will create the required media folder structure and add the libraries manually in the next section.
-  ![Jellyfin Media Libraries Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.4.3%20-%20Jellyfin%20Media%20Libraries%20Setup.png)
+</details>
 
-5. **Metadata Language**
+<details>
+<summary><strong>3. Media Libraries</strong></summary>
 
-6. **Networking:** I left all settings at their default values. This section includes port mapping and additional network configuration options. For remote access, I'll install Tailscale directly on this Ubuntu Server which is simpler and more secure way to access Jellyfin remotely.
+Skip this step for now. We will create the required media folder structure and add the libraries manually in the next section.
+
+![Jellyfin Media Libraries Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.4.3%20-%20Jellyfin%20Media%20Libraries%20Setup.png)
+
+</details>
+
+<details>
+<summary><strong>4. Medatada Language</strong></summary>
+
+Select a preferred language and region for metadata fetching as the server-wide default.
+
+![Jellyfin Metadata Language](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/bb7b276e7bb2d4cac51ea424fba717cb8e217ff4/images/4.4.4%20-%20Jellyfin%20Metadata%20Language.png)
+
+</details>
+
+<details>
+<summary><strong>5. Networking</strong></summary>
+
+I left all settings at their default values. This section includes port mapping and additional network configuration options. For remote access, I'll install Tailscale directly on this Ubuntu Server which is simpler and more secure way to access Jellyfin remotely.
+
+![Jellyfin Networking Settings](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/bb7b276e7bb2d4cac51ea424fba717cb8e217ff4/images/4.4.5%20-%20Jellyfin%20Networking%20Settings.png)
+
+</details>
 
 Once you've done, you can sign in using your administrator credentials.
 
