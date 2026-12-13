@@ -23,8 +23,7 @@ As I add more tools and expand my media server setup, I will continue updating t
 
 If you need help creating and configuring a virtual machine in Proxmox, you can find it here: **[Deploying Linux Server](https://github.com/MikeMilenk/Deploying-Linux-Server)**.
 
-Below, I'll highlight the key settings I used when creating and configuring my new Jellyfin server VM.
-
+Below are the settings I used for my Jellyfin VM. Click each section to see the details.
 
 <details>
 <summary><strong>OS</strong></summary>
@@ -315,13 +314,13 @@ In my case, Jellyfin was active and running successfully, and I could access its
 
 ![Jellyfin Status](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1eafa90921e8cf1844a72b387b7dc1c0f71726c/images/4.3%20-%20Jellyfin%20Status.png)
 
-## 4.4 Initial Web Interface Configuration
+### 4.4 Initial Web Interface Configuration
 
 > You can find a more detailed walkthrough of the Setup Wizard in the [official Jellyfin guide](https://jellyfin.org/docs/general/post-install/setup-wizard/?utm_source=chatgpt.com).
 
 Open a web browser on another device connected to your LAN by typing given IP and port `8096` which is default one. In my case it was: `192.168.1.229:8096`
 
-On the first visit, Jellyfin will display a welcome screen and launch the initial Setup Wizard. This setup consists a few simple steps:
+On the first visit, Jellyfin will display a welcome screen and launch the initial Setup Wizard. This setup consists a few simple steps (click each section to see the details):
 
 <details>
 <summary><strong>1. Display Language</strong></summary>
@@ -372,7 +371,7 @@ Once you've done, you can sign in using your administrator credentials.
 
 ![Jellyfin Login Page](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/2c1e25f9537b11c7fb5cb1946b1443380718fcf5/images/4.4.4%20-%20Jellyfin%20Login%20Page.png)
 
-## 4.5 Creating the Media Folder Structure
+### 4.5 Creating the Media Folder Structure
 
 In my setup, I created the following directory structure on the media drive:
 
@@ -410,7 +409,7 @@ This command creates the same directory structure as mine.
 > This sets you as the owner and grants group `1000` read and write access to the media files and folders.
 
 
-## 4.6 Adding Media Libraries to Jellyfin
+### 4.6 Adding Media Libraries to Jellyfin
 
 Open the Jellyfin Web Interface and log in. You'll see an empty page.
 
@@ -438,10 +437,12 @@ Content Type: | `Shows`
 Display Name: | I named as `Shows`
 Media folder path: | `/mnt/jellyfin/media/tv`
 
-## 4.7 Checking the Libraries
+### 4.7 Checking the Libraries
 
 Open the Jellyfin home page and make sure that your newly created libraries are visible.
 
 At this stage, the libraries will be empty because we haven't added any movies or TV shows yet. This is expected.
 
-In the following sections, we will install and configure the *ARR tools (**Radarr**, **Sonarr**, and **Prowlarr**) and connect them with **Jellyfin** and later with **qBittorrent**. This will allow the tools to work together to automate media downloads and organize your library.
+## 6. Media Automation
+
+Here we'll  deploy and configure the ***ARR** media automation tools (**Radarr**, **Sonarr**, and **Prowlarr**) and connect them with **Jellyfin** and later with **qBittorrent**. This will allow the tools to work together to automate media downloads and organize your library.
