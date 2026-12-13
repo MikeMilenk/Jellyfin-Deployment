@@ -371,3 +371,23 @@ I left all settings at their default values. This section includes port mapping 
 Once you've done, you can sign in using your administrator credentials.
 
 ![Jellyfin Login Page](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/2c1e25f9537b11c7fb5cb1946b1443380718fcf5/images/4.4.4%20-%20Jellyfin%20Login%20Page.png)
+
+## 4.5 Creating the Media Folder Structure
+
+In my setup, I created the following directory structure on the media drive:
+
+/mnt/jellyfin/
+├── downloads/
+│   ├── complete/
+│   └── incomplete/
+├── movies/
+└── tv/
+
+To create these directories, run:
+
+```bash
+sudo mkdir -p /mnt/jellyfin/{downloads/{complete,incomplete},movies,tv}
+```
+
+This command creates the same directory structure as mine.
+
