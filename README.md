@@ -381,15 +381,39 @@ In my setup, I created the following directory structure on the media drive:
 ├── downloads/
 │   ├── complete/
 │   └── incomplete/
-├── movies/
-└── tv/
+├── media/
+│   ├── movies/
+│   ├── music/
+│   ├── tv/
 ```
 
+![Media Libraries Structure](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1f0578efe0a84ae09cd0237f327888f97dceba1d/images/4.5%20-%20Media%20Libraries%20Structure.png)
+ 
 To create these directories, run:
 
 ```bash
-sudo mkdir -p /mnt/jellyfin/{downloads/{complete,incomplete},movies,tv}
+sudo mkdir -p /mnt/jellyfin/{downloads/{complete,incomplete},media/{movies,music,tv}}
 ```
 
 This command creates the same directory structure as mine.
 
+## 4.6 Adding Media Libraries to Jellyfin
+
+Open the Jellyfin Web Interface and log in. You'll see an empty page.
+
+![Jellyfin Empty Page](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/cd7a176ab9d6c0012ba456298394aaf916f77a23/images/4.6%20-%20Jellyfin%20Empty%20Page.png)
+
+Go to `Dashboard` → Open `Libraries` → Click `Add Media Library`.
+
+![Jellyfin Libraries](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/93c610b5ed22449b4f9b7badda9fc7cf2048d23a/images/4.6.2%20-%20Jellyfin%20Libraries.png)
+
+Content Type: `Movies`
+Display Name: I named as `Movies`
+
+Click the `**+**` button and enter the following path:
+
+```bash
+/mnt/jellyfin/media/movies
+```
+
+![Adding Movies Media Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/93c610b5ed22449b4f9b7badda9fc7cf2048d23a/images/4.6.3%20-%20Adding%20Movies%20Media%20Folder.png)
