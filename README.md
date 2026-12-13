@@ -18,7 +18,6 @@ As I add more tools and expand my media server setup, I will continue updating t
 
 
 
-
 ## 1. Creating new VM in Proxmox
 
 If you need help creating and configuring a virtual machine in Proxmox, you can find it here: **[Deploying Linux Server](https://github.com/MikeMilenk/Deploying-Linux-Server)**.
@@ -130,7 +129,7 @@ Then create a username and password and skip Ubuntu Pro option. Install OpenSSH 
 
 After installation, remove the ISO image so the VM boots from its virtual disk instead: **VM** → **Hardware** → **CD/DVD Drive** → **Remove**
 
-## 3. Attach the Media HDD
+## 3. Attach and Configure the Media HDD
 
 My media server uses a dedicated physical HDD instead of storing movies and TV shows on the virtual system disk.
 
@@ -147,10 +146,6 @@ lsblk -f
 ```
 
 Since I wanted to use one HDD across multiple VMs, I had to backup and partition the physical drive first. This is different from simply attaching an entire disk through the Proxmox GUI.
-
-
-
-
 
 
 
@@ -202,23 +197,33 @@ sudo mkdir -p /mnt/jellyfin
 
 To make sure the media disk is mounted automatically whenever Ubuntu starts, we need to add an entry to `/etc/fstab`.
 
-First, get the UUID of the media disk:
+First, find the **UUID** of your media disk:
 
 ```bash
 sudo blkid
 ```
 
-Open the fstab file:
+![Disk UUID](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/6e626fa6aefe51473858d972d1ffbb0587e5622d/images/3.4.1%20-%20Disk%20UUID.png)
+
+Open the `fstab` file:
 
 ```bash
 sudo nano /etc/fstab
 ```
 
-Add the following line:
+Add the following line, replacing <your disk UUID> with the actual UUID of your media disk:
+
+```text
+UUID=<your disk UUID> /mnt/jellyfin ext4 defaults,nofail 0 2
+```
+
+In my case, the entry looks like this:
 
 ```text
 UUID=4bfaa8e7-5863-440c-970f-3508d8d18a57 /mnt/jellyfin ext4 defaults,nofail 0 2
 ```
+
+![Adding UUID to fstab](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/6e626fa6aefe51473858d972d1ffbb0587e5622d/images/3.4.2%20-%20Adding%20UUID%20to%20fstab.png)
 
 Save the file and exit the editor.
 
@@ -228,6 +233,8 @@ Now test the configuration without rebooting:
 sudo mount -a
 ```
 
+If the command produces no output, it means no errors were reported, which is a good sign.
+
 Verify that the disk is mounted:
 
 ```bash
@@ -235,6 +242,8 @@ findmnt /mnt/jellyfin
 ```
 
 If the command shows the media disk mounted at `/mnt/jellyfin`, the configuration is working.
+
+![Verifying disk mount](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/21b12e65a4958d23d6ca69b786140618e284a522/images/3.4.3%20-%20Verifying%20disk%20mount.png)
 
 ## 3.5 Configure VM Automatic Startup in Proxmox
 
@@ -244,11 +253,19 @@ In the Proxmox interface:
 
 **VM 113 → Options → Start at boot:** `Yes`
 
-## 4 Jellyfin Installation
+## 4. Jellyfin Installation
 
-I installed Jellyfin directly on Ubuntu Server instead of running it inside a Docker container. Both installation methods are fine. Choose whichever approach works best for your setup.
+I'll install Jellyfin directly on Ubuntu Server instead of run it inside a Docker container. Both installation methods are fine. Choose whichever approach works best for your setup.
 
 I chose this approach because Jellyfin is the main media server, and running it as a native system service keeps its installation and management straightforward. Docker is used separately for the **"ARR"** media automation  tools (Prowlarr, Radarr, Sonarr).
+
+> I configured SSH access to my VM in advance, so you will notice that all terminal screenshots in this guide were taken on my Mac.
+>
+> The reason is simple: Proxmox doesn't allow me to copy and paste commands directly into its VM console, so I decided to work around this by using SSH instead.
+>
+> I also find it much more convenient to troubleshoot and manage my systems from my phone using Termius rather than the Proxmox web interface.
+>
+>I won't cover SSH setup in this guide, but once I publish a separate guide about it, I'll add a link here.
 
 ### 4.1 Preparing for the Installation
 
@@ -424,7 +441,7 @@ Go to `Dashboard` → Open `Libraries` → Click `Add Media Library`.
 Content Type: | `Movies`
 Display Name: | I named as `Movies`
 
-Click the `**+**` button and enter the media folder path: `/mnt/jellyfin/media/movies`
+Click the **`+`** button and enter the media folder path: `/mnt/jellyfin/media/movies`
 
 ![Adding Movies Media Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/93c610b5ed22449b4f9b7badda9fc7cf2048d23a/images/4.6.3%20-%20Adding%20Movies%20Media%20Folder.png)
 
@@ -443,6 +460,47 @@ Open the Jellyfin home page and make sure that your newly created libraries are 
 
 At this stage, the libraries will be empty because we haven't added any movies or TV shows yet. This is expected.
 
+## 5. Installing Docker and Docker Compose
+
+Before deploying the media automation tools, we need to install **Docker Engine** and **Docker Compose**. In my setup, I installed both packages directly from the [official Ubuntu repositories](https://ubuntu.com/server/docs/how-to/containers/docker-for-system-admins/?utm_source=chatgpt.com).
+
+```bash
+sudo apt update
+sudo apt install docker.io docker-compose-v2 -y
+```
+
+Then enable Docker to start automatically at boot and start the service:
+
+```bash
+sudo systemctl enable --now docker
+```
+
+Check that Docker is running:
+
+```bash
+sudo systemctl status docker
+```
+
+
+
 ## 6. Media Automation
 
 Here we'll  deploy and configure the ***ARR** media automation tools (**Radarr**, **Sonarr**, and **Prowlarr**) and connect them with **Jellyfin** and later with **qBittorrent**. This will allow the tools to work together to automate media downloads and organize your library.
+
+### 6.1 Sonarr Deployment
+
+Sonarr is a media management tool that automates the process of finding, downloading, and organizing **TV shows**. I'll run **Sonarr** in a Docker container.
+
+#### 6.1.1 Creating the Configuration Directory
+
+First, create a directory for Sonarr and its configuration files under `/opt`:
+
+```bash
+sudo mkdir -p /opt/sonarr/config
+cd /opt/sonarr
+```
+
+I chose `/opt` to keep application files and configs organized in one place, separate from the OS and media storage.
+
+#### 6.1.2 Creating the Docker Compose File
+
