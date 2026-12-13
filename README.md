@@ -420,15 +420,28 @@ Go to `Dashboard` → Open `Libraries` → Click `Add Media Library`.
 
 ![Jellyfin Libraries](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/93c610b5ed22449b4f9b7badda9fc7cf2048d23a/images/4.6.2%20-%20Jellyfin%20Libraries.png)
 
-Content Type: `Movies`
-Display Name: I named as `Movies`
+| Setting | Value |
+|---|---|
+Content Type: | `Movies`
+Display Name: | I named as `Movies`
 
-Click the `**+**` button and enter the following path:
-
-```bash
-/mnt/jellyfin/media/movies
-```
+Click the `**+**` button and enter the media folder path: `/mnt/jellyfin/media/movies`
 
 ![Adding Movies Media Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/93c610b5ed22449b4f9b7badda9fc7cf2048d23a/images/4.6.3%20-%20Adding%20Movies%20Media%20Folder.png)
 
 Jellyfin will now scan the selected folders and add any available media files to your libraries.
+
+Repeat the same process for the TV Shows:
+| Setting | Value |
+|---|---|
+Content Type: | `Shows`
+Display Name: | I named as `Shows`
+Media folder path: | `/mnt/jellyfin/media/tv`
+
+## 4.7 Checking the Libraries
+
+Open the Jellyfin home page and make sure that your newly created libraries are visible.
+
+At this stage, the libraries will be empty because we haven't added any movies or TV shows yet. This is expected.
+
+In the following sections, we will install and configure the *ARR tools (**Radarr**, **Sonarr**, and **Prowlarr**) and connect them with **Jellyfin** and later with **qBittorrent**. This will allow the tools to work together to automate media downloads and organize your library.
