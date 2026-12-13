@@ -397,6 +397,18 @@ sudo mkdir -p /mnt/jellyfin/{downloads/{complete,incomplete},media/{movies,music
 
 This command creates the same directory structure as mine.
 
+> **Setting Folder Permissions**
+
+To ensure Jellyfin and the automation tools can access the media folders, run:
+
+```bash
+sudo chown -R mike:1000 /mnt/jellyfin
+sudo find /mnt/jellyfin -type d -exec chmod 2775 {} \;
+sudo find /mnt/jellyfin -type f -exec chmod 664 {} \;
+```
+
+This sets `mike` as the owner and grants group `1000` read and write access to the media files and folders.
+
 ## 4.6 Adding Media Libraries to Jellyfin
 
 Open the Jellyfin Web Interface and log in. You'll see an empty page.
@@ -417,3 +429,5 @@ Click the `**+**` button and enter the following path:
 ```
 
 ![Adding Movies Media Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/93c610b5ed22449b4f9b7badda9fc7cf2048d23a/images/4.6.3%20-%20Adding%20Movies%20Media%20Folder.png)
+
+Jellyfin will now scan the selected folders and add any available media files to your libraries.
