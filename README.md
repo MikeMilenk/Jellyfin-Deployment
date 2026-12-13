@@ -376,12 +376,14 @@ Once you've done, you can sign in using your administrator credentials.
 
 In my setup, I created the following directory structure on the media drive:
 
+```text
 /mnt/jellyfin/
 ├── downloads/
 │   ├── complete/
 │   └── incomplete/
 ├── movies/
 └── tv/
+```
 
 To create these directories, run:
 
