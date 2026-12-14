@@ -145,9 +145,7 @@ Before making any changes, identify the correct physical disk on the Proxmox hos
 lsblk -f
 ```
 
-Since I wanted to use one physical HDD across multiple VMs, I first had to back up its existing data and partition the drive into separate partitions.
-
-Each partition could then be assigned to a different VM. This is different from passing through the entire physical disk to a single VM.
+Since I wanted to use one physical HDD across multiple VMs, I first had to back up its existing data and partition the drive into separate partitions. Each partition could then be assigned to a different VM.
 
 ### 3.2 Attach a Disk Partition to the VM
 
@@ -156,14 +154,26 @@ The process of adding a physical disk or an individual partition to a VM is esse
 First, identify the partition you want to assign to the VM:
 
 ```bash
-lsblk -f
+lsblk -o NAME,SIZE,FSTYPE,LABEL,MODEL
 ```
 
+![Identifying Disk ID](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/5ca901424e53eb0c0ddad609af520a1ffb9acf33/images/3.2.1%20-%20Identify%20partition.png)
 
+In the screenshot above, we can see the disk model (WDC WD8002...), which helps us identify the correct drive.
 
-Use a stable identifier from `/dev/disk/by-id/` rather than relying on a device name such as `/dev/sdb`.
+Since our HDD is split into multiple partitions, we also need to identify which specific partition we want to assign to the Jellyfin VM:
 
-For example, to attach a partition to VM `113`, use:
+```bash
+ls -l /dev/disk/by-id/ | grep WDC
+```
+
+This filters the list of disk identifiers using `grep` and displays entries containing `WDC`, the first few characters of our disk model.
+
+Look for the entry corresponding to the partition you want to use. Partition identifiers typically end with `-part1`, `-part2`, and so on. My partition is `-part2`.
+
+![Identify Disk Partition](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/5ca901424e53eb0c0ddad609af520a1ffb9acf33/images/3.2.2%20-%20Identify%20partition.png)
+
+To pass your physical disk or an individual partition to a VM, use a stable identifier from `/dev/disk/by-id/` rather than relying on a device name such as `/dev/sde`. For example, to attach a partition to VM `113`, use:
 
 ```bash
 qm set 113 --scsi1 /dev/disk/by-id/<disk-id>-partX,backup=0
@@ -171,23 +181,31 @@ qm set 113 --scsi1 /dev/disk/by-id/<disk-id>-partX,backup=0
 
 Replace `<disk-id>-partX` with the actual identifier of your HDD partition.
 
-In this example, `scsi1` is the additional disk device assigned to the VM. The existing virtual system disk remains on `scsi0`.
+In my case, the command was:
 
-After attaching the partition, start the VM.
+```bash
+qm set 113 --scsi1 /dev/disk/by-id/ata-WDC_WD8002FZWX-00BKUA0_WD-AC07HXLL-part2,backup=0
+```
 
-## 3.3 Set Up the Disk Inside Ubuntu
+> `scsi1` was the next available SCSI slot, so I used it to attach the additional partition. The existing system disk remains connected through `scsi0`.
+>
+> You can check which SCSI slots are already in use by opening your VM → Hardware. Look for existing Hard Disk entries (such as `scsi0`, `scsi1`, etc.). Use the next available SCSI slot when attaching an additional disk or partition.
 
-Once Ubuntu Server is installed and the VM is running, open its terminal and execute:
+![Verifying available SCSI slots](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/3e366f22550303773f6223662f4aeceb14aa113a/images/3.2.3%20-%20Verifying%20available%20SCSI%20slots.png)
+
+After attaching the partition, start the VM and verify that Ubuntu detects the new device.
 
 ```bash
 lsblk -f
 ```
 
-This displays the available block devices, filesystems, labels, UUIDs, and mount points. We will use this information to identify the attached media disk and configure it for mounting.
+![Detecting new disk on VM](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f95987a30635674026c55dace2ecd67ee89c3ef5/images/3.2.4%20-%20Detecting%20new%20HDD.png)
 
 In my actual deployment, the media disk appeared inside Ubuntu as `/dev/sdb`.
 
 > **Important:** `/dev/sdb` is the device name observed inside my VM. Always check your own output before running disk commands. In my setup, the Ubuntu system disk appeared as `/dev/sda`, while the attached media disk appeared as `/dev/sdb`. Your device names may be different.
+
+## 3.3 Create a new Mount Point
 
 Create a directory that will be used as the mount point:
 
@@ -199,13 +217,15 @@ sudo mkdir -p /mnt/jellyfin
 
 To make sure the media disk is mounted automatically whenever Ubuntu starts, we need to add an entry to `/etc/fstab`.
 
-First, find the **UUID** of your media disk:
+First, find the **UUID** of your media disk. We can find it using `lsblk -f`, just as we did earlier, where our UUID was also visible.
+
+However, I prefer to filter the output to show only the info I need instead of cluttering the terminal with unnecessary details. That's why I used:
 
 ```bash
-sudo blkid
+lsblk -o NAME,LABEL,FSTYPE,UUID
 ```
 
-![Disk UUID](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/6e626fa6aefe51473858d972d1ffbb0587e5622d/images/3.4.1%20-%20Disk%20UUID.png)
+![Finding Disk UUID](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1857f41aef67cac7f258051755fda86fcdf6330b/images/3.4.1%20-%20Find%20Disk%20UUID.png)
 
 Open the `fstab` file:
 
@@ -255,13 +275,15 @@ In the Proxmox interface:
 
 **VM 113 → Options → Start at boot:** `Yes`
 
+![Start at Boot option](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/482b1732fa0bb3a46ee1a2bde3522675353a8b20/images/3.5%20-%20Start%20at%20Boot.png)
+
 ## 4. Jellyfin Installation
 
 I'll install Jellyfin directly on Ubuntu Server instead of run it inside a Docker container. Both installation methods are fine. Choose whichever approach works best for your setup.
 
 I chose this approach because Jellyfin is the main media server, and running it as a native system service keeps its installation and management straightforward. Docker is used separately for the **"ARR"** media automation  tools (Prowlarr, Radarr, Sonarr).
 
-> I configured SSH access to my VM in advance, so you will notice that all terminal screenshots in this guide were taken on my Mac.
+> I configured SSH access to my VM in advance, so you'll notice that all terminal screenshots in this guide were taken on my iMac.
 >
 > The reason is simple: Proxmox doesn't allow me to copy and paste commands directly into its VM console, so I decided to work around this by using SSH instead.
 >
@@ -271,7 +293,7 @@ I chose this approach because Jellyfin is the main media server, and running it 
 
 ### 4.1 Preparing for the Installation
 
-> I followed the [official installation guide](https://jellyfin.org/docs/general/installation/linux/?utm_source=chatgpt.com) for Ubuntu.
+> I followed the [official installation guide](https://jellyfin.org/docs/general/installation/linux/) for Ubuntu.
 
 First, lets update the package list and install **curl**, which we'll use to download the installation script:
 
@@ -285,6 +307,8 @@ We'll also use **sha256sum** to verify its integrity. It's included with Ubuntu 
 ```bash
 sha256sum --version
 ```
+
+![my shasum version](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f92782921cb8182e832e4ad6a6241ffdde43554d/images/4.1%20-%20shasum%20version.png)
 
 If it's missing, install it:
 
@@ -335,7 +359,7 @@ In my case, Jellyfin was active and running successfully, and I could access its
 
 ### 4.4 Initial Web Interface Configuration
 
-> You can find a more detailed walkthrough of the Setup Wizard in the [official Jellyfin guide](https://jellyfin.org/docs/general/post-install/setup-wizard/?utm_source=chatgpt.com).
+> You can find a more detailed walkthrough of the Setup Wizard in the [official Jellyfin guide](https://jellyfin.org/docs/general/post-install/setup-wizard/).
 
 Open a web browser on another device connected to your LAN by typing given IP and port `8096` which is default one. In my case it was: `192.168.1.229:8096`
 
@@ -464,7 +488,9 @@ At this stage, the libraries will be empty because we haven't added any movies o
 
 ## 5. Installing Docker and Docker Compose
 
-Before deploying the media automation tools, we need to install **Docker Engine** and **Docker Compose**. In my setup, I installed both packages directly from the [official Ubuntu repositories](https://ubuntu.com/server/docs/how-to/containers/docker-for-system-admins/?utm_source=chatgpt.com).
+Before deploying the media automation tools, we need to install **Docker Engine** and **Docker Compose**. 
+
+>In my setup, I installed both packages directly from the [official Ubuntu repositories](https://ubuntu.com/server/docs/how-to/containers/docker-for-system-admins/).
 
 ```bash
 sudo apt update
