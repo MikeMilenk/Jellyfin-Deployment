@@ -515,7 +515,7 @@ sudo docker --version
 sudo docker compose version
 ```
 
-![Docker Version](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/fa5bd3f54479da2642997b484e85b4edfea34bfe/images/6.3.1%20-%20Docker%20Version.png)
+![Docker Version](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/5e25e8f9405128993f3b0c4d52a777a740a7ac7d/images/5.3.1%20-%20Docker%20Version.png)
 
 Check that Docker is running:
 
@@ -523,13 +523,15 @@ Check that Docker is running:
 sudo systemctl status docker
 ```
 
-![Docker Status](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/fa5bd3f54479da2642997b484e85b4edfea34bfe/images/6.3.2%20-%20Docker%20Status.png)
+![Docker Status](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/5e25e8f9405128993f3b0c4d52a777a740a7ac7d/images/5.3.2%20-%20Docker%20Status.png)
 
 If the service shows `enabled` and `active (running)`, Docker is configured to start automatically at boot and is currently running correctly.
 
 ## 6. Media Automation
 
 Here we'll  deploy and configure the ***ARR** media automation tools (**Radarr**, **Sonarr**, and **Prowlarr**) and connect them with **Jellyfin** and later with **qBittorrent**. This will allow the tools to work together to automate media downloads and organize your library.
+
+> I chose `/opt` directory to keep application files and configs organized in one place, separate from the OS and media storage.
 
 ### 6.1 Sonarr Deployment
 
@@ -544,5 +546,37 @@ sudo mkdir -p /opt/sonarr/config
 cd /opt/sonarr
 ```
 
-> I chose `/opt` to keep application files and configs organized in one place, separate from the OS and media storage.
+#### 6.1.2 Creating the Docker Compose File
 
+```bash
+sudo nano /opt/sonarr/docker-compose.yml
+```
+
+Add the following configuration:
+
+```bash
+services:
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Regina
+    volumes:
+      - /opt/sonarr/config:/config
+      - /mnt/jellyfin:/data
+    ports:
+      - 8989:8989
+    restart: unless-stopped
+```
+
+![Sonarr Docker Compose file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/039564adae0c984cda3fcd746f093989107070db/images/6.1.2.1%20-%20Sonarr%20-%20Create%20Docker%20Compose%20file.png)
+
+<details>
+<summary><strong>Source</strong></summary>
+
+[LinuxServer.io - Sonarr Docker Compose Guide](https://docs.linuxserver.io/images/docker-sonarr/#docker-compose-recommended-click-here-for-more-info)
+
+![Sonarr Docker Compose file documentation](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/039564adae0c984cda3fcd746f093989107070db/images/6.1.2.2%20-%20Sonarr%20-%20Docker%20Compose%20file%20documentation.png)
+</details>
