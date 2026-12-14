@@ -486,42 +486,19 @@ Open the Jellyfin home page and make sure that your newly created libraries are 
 
 At this stage, the libraries will be empty because we haven't added any movies or TV shows yet. This is expected.
 
-## 5. Installing Docker and Docker Compose
-
-Before deploying the media automation tools, we need to install **Docker Engine** and **Docker Compose**. 
-
->In my setup, I installed both packages directly from the [official Ubuntu repositories](https://ubuntu.com/server/docs/how-to/containers/docker-for-system-admins/).
-
-```bash
-sudo apt update
-sudo apt install docker.io docker-compose-v2 -y
-```
-
-Then enable Docker to start automatically at boot and start the service:
-
-```bash
-sudo systemctl enable --now docker
-```
-
-Check that Docker is running:
-
-```bash
-sudo systemctl status docker
-```
-
-## 6. Installing Docker
+## 5. Installing Docker
 
 Before deploying the media automation tools, we need to install Docker and Docker Compose.
 
 
-### 6.1 Installing Docker and Docker Compose
+### 5.1 Installing Docker and Docker Compose
 
 ```bash
 sudo apt update
 sudo apt install docker.io docker-compose-v2 -y
 ```
 
-## 6.2 Enabling Docker
+### 5.2 Enabling Docker
 
 Enable Docker to start automatically at boot and start the service:
 
@@ -529,7 +506,7 @@ Enable Docker to start automatically at boot and start the service:
 sudo systemctl enable --now docker
 ```
 
-## 6.3 Verifying the Installation
+### 5.3 Verifying the Installation
 
 Check the installed versions:
 
@@ -550,15 +527,15 @@ sudo systemctl status docker
 
 If the service shows `enabled` and `active (running)`, Docker is configured to start automatically at boot and is currently running correctly.
 
-## 7. Media Automation
+## 6. Media Automation
 
 Here we'll  deploy and configure the ***ARR** media automation tools (**Radarr**, **Sonarr**, and **Prowlarr**) and connect them with **Jellyfin** and later with **qBittorrent**. This will allow the tools to work together to automate media downloads and organize your library.
 
-### 7.1 Sonarr Deployment
+### 6.1 Sonarr Deployment
 
 Sonarr is a media management tool that automates the process of finding, downloading, and organizing **TV shows**. I'll run **Sonarr** in a Docker container.
 
-#### 7.1.1 Creating the Configuration Directory
+#### 6.1.1 Creating the Configuration Directory
 
 First, create a directory for Sonarr and its configuration files under `/opt`:
 
