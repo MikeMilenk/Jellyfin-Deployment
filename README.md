@@ -554,7 +554,7 @@ sudo nano /opt/sonarr/docker-compose.yml
 
 Add the following configuration:
 
-```bash
+```yaml
 services:
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
