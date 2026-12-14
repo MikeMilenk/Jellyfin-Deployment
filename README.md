@@ -145,19 +145,21 @@ Before making any changes, identify the correct physical disk on the Proxmox hos
 lsblk -f
 ```
 
-Since I wanted to use one HDD across multiple VMs, I had to backup and partition the physical drive first. This is different from simply attaching an entire disk through the Proxmox GUI.
+Since I wanted to use one physical HDD across multiple VMs, I first had to back up its existing data and partition the drive into separate partitions.
 
+Each partition could then be assigned to a different VM. This is different from passing through the entire physical disk to a single VM.
 
+### 3.2 Attach a Disk Partition to the VM
 
-### 3.2 Attach a Partition to the VM
-
-Because the HDD was divided into separate partitions, I could not use the regular Proxmox GUI procedure described above to attach the individual partitions.
+The process of adding a physical disk or an individual partition to a VM is essentially the same. You just need to identify the correct device path, whether it refers to the entire disk or a specific partition.
 
 First, identify the partition you want to assign to the VM:
 
 ```bash
 lsblk -f
 ```
+
+
 
 Use a stable identifier from `/dev/disk/by-id/` rather than relying on a device name such as `/dev/sdb`.
 
