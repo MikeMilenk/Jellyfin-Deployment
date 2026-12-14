@@ -279,7 +279,7 @@ In the Proxmox interface:
 
 ## 4. Jellyfin Installation
 
-I'll install Jellyfin directly on Ubuntu Server instead of run it inside a Docker container. Both installation methods are fine. Choose whichever approach works best for your setup.
+I'll install Jellyfin directly on Ubuntu Server rather than running it inside a Docker container. Both installation methods are perfectly fine, so choose whichever approach works best for your setup.
 
 I chose this approach because Jellyfin is the main media server, and running it as a native system service keeps its installation and management straightforward. Docker is used separately for the **"ARR"** media automation  tools (Prowlarr, Radarr, Sonarr).
 
@@ -509,17 +509,56 @@ Check that Docker is running:
 sudo systemctl status docker
 ```
 
+## 6. Installing Docker
+
+Before deploying the media automation tools, we need to install Docker and Docker Compose.
 
 
-## 6. Media Automation
+### 6.1 Installing Docker and Docker Compose
+
+```bash
+sudo apt update
+sudo apt install docker.io docker-compose-v2 -y
+```
+
+## 6.2 Enabling Docker
+
+Enable Docker to start automatically at boot and start the service:
+
+```bash
+sudo systemctl enable --now docker
+```
+
+## 6.3 Verifying the Installation
+
+Check the installed versions:
+
+```bash
+sudo docker --version
+sudo docker compose version
+```
+
+![Docker Version](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/fa5bd3f54479da2642997b484e85b4edfea34bfe/images/6.3.1%20-%20Docker%20Version.png)
+
+Check that Docker is running:
+
+```bash
+sudo systemctl status docker
+```
+
+![Docker Status](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/fa5bd3f54479da2642997b484e85b4edfea34bfe/images/6.3.2%20-%20Docker%20Status.png)
+
+If the service shows `enabled` and `active (running)`, Docker is configured to start automatically at boot and is currently running correctly.
+
+## 7. Media Automation
 
 Here we'll  deploy and configure the ***ARR** media automation tools (**Radarr**, **Sonarr**, and **Prowlarr**) and connect them with **Jellyfin** and later with **qBittorrent**. This will allow the tools to work together to automate media downloads and organize your library.
 
-### 6.1 Sonarr Deployment
+### 7.1 Sonarr Deployment
 
 Sonarr is a media management tool that automates the process of finding, downloading, and organizing **TV shows**. I'll run **Sonarr** in a Docker container.
 
-#### 6.1.1 Creating the Configuration Directory
+#### 7.1.1 Creating the Configuration Directory
 
 First, create a directory for Sonarr and its configuration files under `/opt`:
 
@@ -528,7 +567,5 @@ sudo mkdir -p /opt/sonarr/config
 cd /opt/sonarr
 ```
 
-I chose `/opt` to keep application files and configs organized in one place, separate from the OS and media storage.
-
-#### 6.1.2 Creating the Docker Compose File
+> I chose `/opt` to keep application files and configs organized in one place, separate from the OS and media storage.
 
