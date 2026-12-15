@@ -531,13 +531,15 @@ If the service shows `enabled` and `active (running)`, Docker is configured to s
 
 Here we'll  deploy and configure the ***ARR** media automation tools (**Radarr**, **Sonarr**, and **Prowlarr**) and connect them with **Jellyfin** and later with **qBittorrent**. This will allow the tools to work together to automate media downloads and organize your library.
 
-> I chose `/opt` directory to keep application files and configs organized in one place, separate from the OS and media storage.
+The basic deployment process is identical for all these tools. I'll cover the differences later, when configuring some of them to run through the VPN.
+
+> I chose `/opt` directory to keep all application files and configs organized in one place, separate from the OS and media storage.
 
 ### 6.1 Sonarr Deployment
 
-Sonarr is a media management tool that automates the process of finding, downloading, and organizing **TV shows**. I'll run **Sonarr** in a Docker container.
+**Sonarr** is a media management tool that automates the process of finding, downloading, and organizing **TV shows**. I'll run **Sonarr** in a Docker container.
 
-#### 6.1.1 Creating the Configuration Directory
+#### 6.1.1 Creating Sonarr Configuration Directory
 
 First, create a directory for Sonarr and its configuration files under `/opt` and then navigate to the Sonarr directory::
 
@@ -546,7 +548,7 @@ sudo mkdir -p /opt/sonarr/config
 cd /opt/sonarr
 ```
 
-#### 6.1.2 Creating the Docker Compose File
+#### 6.1.2 Creating Sonarr Docker Compose File
 
 ```bash
 sudo nano /opt/sonarr/docker-compose.yml
@@ -562,7 +564,7 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Regina
+      - TZ=Etc/UTC
     volumes:
       - /opt/sonarr/config:/config
       - /mnt/jellyfin:/data
@@ -597,19 +599,11 @@ cd /opt/sonarr && sudo docker compose up -d
 > `-d` runs the container in the background, allowing it to continue running after you close the terminal.
 > Docker will automatically download the **Sonarr** image if it is not already available locally.
 
-You can check whether Sonarr is running at any time by using:
-
-```bash
-sudo docker ps
-```
-
-All containers should show a status of `Up` and `healthy`.
-
 #### 6.1.4 Accessing the Sonarr Web Interface
 
 All media automation tools are accessible using the same server IP address (`192.168.1.229` in my case). Only the port number changes depending on which application you want to access.
 
-Sonarr uses port **8989** by default, as specified in its Docker Compose configuration:
+Sonarr uses port **`8989`** by default, as specified in its Docker Compose configuration:
 
 ![Sonarr Default Port](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/31701f9273d0d1aadf1c159920ac92a73c83b498/images/6.1.4.1%20-%20Sonarr%20default%20port.png)
 
@@ -620,9 +614,123 @@ My Sonarr is accessible at `http://192.168.1.229:8989`
 
 On the first launch, Sonarr may prompt you to configure authentication.
 
-Choose `Forms` as the authentication method, then create a username and password to secure access to the Sonarr Web UI. After completing auth setup, the Sonarr Web UI will open. It looks similar to the screenshot below.
+Choose `Forms` as the Authentication Method, then create a **username** and **password** to secure access to the Sonarr Web UI. After completing auth setup, the Sonarr Web UI will open. It looks similar to the screenshot below.
 
 ![Sonar Web UI](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/a029bdf478965e6befabe6e8e991c75f8c50ec93/images/6.1.4.2%20-%20Sonar%20Web%20UI.png)
+
+> At this stage, **Sonarr** has been successfully deployed. We'll now move on to deploying the remaining ***ARR** tools.
+
+Once all containers are deployed and running properly, we will proceed with configuring each application and integrating them with one another.
+
+### 6.2 Radarr Deployment
+
+**Radarr** is another media management tool that helps automate movie downloads and keeps your movie library organized. 
+
+
+#### 6.2.1 Creating Radarr Configuration Directory
+
+Create a directory for Radarr configuration files:
+
+```bash
+sudo mkdir -p /opt/radarr/config
+cd /opt/radarr
+```
+
+#### 6.2.2 Creating Radarr Docker Compose File
+
+```bash
+sudo nano docker-compose.yml
+```
+
+Add the following configuration:
+
+```yaml
+services:
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+    volumes:
+      - /opt/radarr/config:/config
+      - /mnt/jellyfin:/data
+    ports:
+      - 7878:7878
+    restart: unless-stopped
+```
+
+> As we can see, **Radarr** is configured to use port `7878` by default.
+
+![Radarr Docker Compose File](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/210dbeeac829df99d6f4cc2402b5b051e62e7202/images/6.2.2.1%20-%20Radarr%20-%20%20Create%20Docker%20Compose%20file.png)
+
+<details>
+<summary><strong>Source</strong></summary>
+
+[LinuxServer.io - Radarr Docker Compose Guide](https://docs.linuxserver.io/images/docker-radarr/#docker-compose-recommended-click-here-for-more-info)
+
+![Radarr Docker Compose File Documentation](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/210dbeeac829df99d6f4cc2402b5b051e62e7202/images/6.2.2.2%20-%20Radarr%20-%20Docker%20Compose%20file%20documentation.png)
+</details>
+
+#### 6.2.3 Starting the Radarr Container
+
+Before starting the Radarr container, make sure you are in the `/opt/radarr` directory. If not, navigate there first.
+
+```yaml
+cd /opt/radarr && sudo docker compose up -d
+```
+
+![Start Radarr Docker Container](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/655671215c1e07855b226d776b58e21c17a183d3/images/6.2.3%20-%20Start%20Radarr%20Container.png)
+
+> Docker will automatically download the **Radarr** image if it's not already available locally.
+
+#### 6.2.4 Accessing the Radarr Web Interface
+
+As mentioned earlier, **Radarr** uses port **`7878`** by default.
+
+Open a browser and go to `http://{your_ip_here}:7878`
+My Radarr is accessible at `http://192.168.1.229:7878`
+
+Similar to **Sonarr**, you'll be greeted with an initial authentication setup screen. The process is identical: choose `Forms` as the Authentication Method, create a **username** and **password** that you'll use for future logins to the Radarr Web UI.
+
+![Radarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/6a82e439107ac19ff88e0f6b0234aefbfe220d92/images/6.2.4%20-%20Radarr%20Auth%20Setup.png)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+You can check whether all your containers are running at any time by using:
+
+```bash
+sudo docker ps
+```
+
+All containers should show a status of `Up`.
+
+
+
+
+
 
 #### 6.1.5 - Configuring Sonarr Root Folder
 
@@ -647,6 +755,4 @@ I <a href="https://github.com/MikeMilenk/Jellyfin-Deployment#45-creating-the-med
 The reason is that our Docker Compose configuration maps `/mnt/jellyfin` on the host to `/data` inside the container. This means that `/data/media/tv` inside the Sonarr container points to `/mnt/jellyfin/media/tv` on the host.
 
 ![Sonarr Docker Volume Mapping](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1ae55f6526f95463209410906688e15dc39d1e3c/images/6.1.5.1%20-%20Sonarr%20-%20Docker%20Volume%20Mapping.png)
-
 </details>
-
