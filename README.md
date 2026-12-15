@@ -713,7 +713,9 @@ Similar to **Sonarr**, you'll be greeted with an initial authentication setup sc
 
 
 
+---
 
+---
 
 ---
 
@@ -730,6 +732,9 @@ All containers should show a status of `Up`.
 
 ---
 
+---
+
+---
 
 
 #### 6.1.5 - Configuring Sonarr Root Folder
