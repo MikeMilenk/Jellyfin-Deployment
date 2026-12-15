@@ -539,7 +539,7 @@ Sonarr is a media management tool that automates the process of finding, downloa
 
 #### 6.1.1 Creating the Configuration Directory
 
-First, create a directory for Sonarr and its configuration files under `/opt`:
+First, create a directory for Sonarr and its configuration files under `/opt` and then navigate to the Sonarr directory::
 
 ```bash
 sudo mkdir -p /opt/sonarr/config
@@ -573,6 +573,8 @@ services:
 
 ![Sonarr Docker Compose file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/039564adae0c984cda3fcd746f093989107070db/images/6.1.2.1%20-%20Sonarr%20-%20Create%20Docker%20Compose%20file.png)
 
+Save and exit the configuration file..
+
 <details>
 <summary><strong>Source</strong></summary>
 
@@ -580,3 +582,45 @@ services:
 
 ![Sonarr Docker Compose file documentation](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/039564adae0c984cda3fcd746f093989107070db/images/6.1.2.2%20-%20Sonarr%20-%20Docker%20Compose%20file%20documentation.png)
 </details>
+
+#### 6.1.3 Starting the Sonarr Container
+
+You should currently be in the Sonarr directory `/opt/sonarr`. If not, navigate to it and start the container in detached mode (`-d`):
+
+```yaml
+cd /opt/sonarr && sudo docker compose up -d
+```
+
+![Start Sonarr container](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/85904174b34f10f414bf9d75843c87264a0b817b/images/6.1.3%20-%20Start%20Sonarr%20container.png)
+
+> `docker compose up` creates and starts the container using the configuration in `docker-compose.yml`.
+> `-d` runs the container in the background, allowing it to continue running after you close the terminal.
+> Docker will automatically download the **Sonarr** image if it is not already available locally.
+
+You can check whether Sonarr is running at any time by using:
+
+```bash
+sudo docker ps
+```
+
+All containers should show a status of `Up` and `healthy`.
+
+#### 6.1.4 Accessing the Sonarr Web Interface
+
+All media automation tools are accessible using the same server IP address (`192.168.1.229` in my case). Only the port number changes depending on which application you want to access.
+
+Sonarr uses port **8989** by default, as specified in its Docker Compose configuration:
+
+![Sonarr default port](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/31701f9273d0d1aadf1c159920ac92a73c83b498/images/6.1.4.1%20-%20Sonarr%20default%20port.png)
+
+Open a browser and go to `http://{your_ip_here}:8989`
+My Sonarr is accessible at `http://192.168.1.229:8989`
+
+#### 6.1.5 Initial Authentication Setup
+
+On the first launch, Sonarr may prompt you to configure authentication.
+
+Choose `Forms` as the authentication method, then create a username and password to secure access to the Sonarr Web UI. After completing auth setup, the Sonarr Web UI will open. It looks similar to the screenshot below.
+
+![Sonar Web UI](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/a029bdf478965e6befabe6e8e991c75f8c50ec93/images/6.1.4.2%20-%20Sonar%20Web%20UI.png)
+
