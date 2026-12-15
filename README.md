@@ -715,7 +715,7 @@ Similar to **Sonarr**, you'll be greeted with an initial authentication setup sc
 
 
 
-
+---
 
 
 
@@ -728,7 +728,7 @@ sudo docker ps
 All containers should show a status of `Up`.
 
 
-
+---
 
 
 
