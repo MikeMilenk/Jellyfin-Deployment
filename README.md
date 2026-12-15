@@ -642,7 +642,9 @@ In our setup, the Root Folder Directory is `/data/media/tv`.
 <details>
 <summary><strong>Why use <code>/data</code> instead of <code>/mnt/jellyfin</code>?</strong></summary>
   
-I use `/data/media/tv` because my Docker Compose configuration maps `/mnt/jellyfin` on the host to `/data` inside the container.
+I [previously configured]((#45-creating-the-media-folder-structure)) my TV shows to be stored in `/mnt/jellyfin/media/tv` on the host. So why are we using `/data/media/tv` in Sonarr?
+
+The reason is that our Docker Compose configuration maps `/mnt/jellyfin` on the host to `/data` inside the container. This means that `/data/media/tv` inside the Sonarr container points to `/mnt/jellyfin/media/tv` on the host.
 
 ![Sonarr Docker Volume Mapping](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1ae55f6526f95463209410906688e15dc39d1e3c/images/6.1.5.1%20-%20Sonarr%20-%20Docker%20Volume%20Mapping.png)
 
