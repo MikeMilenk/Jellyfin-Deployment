@@ -571,7 +571,7 @@ services:
     restart: unless-stopped
 ```
 
-![Sonarr Docker Compose file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/039564adae0c984cda3fcd746f093989107070db/images/6.1.2.1%20-%20Sonarr%20-%20Create%20Docker%20Compose%20file.png)
+![Sonarr Docker Compose File](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/039564adae0c984cda3fcd746f093989107070db/images/6.1.2.1%20-%20Sonarr%20-%20Create%20Docker%20Compose%20file.png)
 
 Save and exit the configuration file..
 
@@ -580,7 +580,7 @@ Save and exit the configuration file..
 
 [LinuxServer.io - Sonarr Docker Compose Guide](https://docs.linuxserver.io/images/docker-sonarr/#docker-compose-recommended-click-here-for-more-info)
 
-![Sonarr Docker Compose file documentation](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/039564adae0c984cda3fcd746f093989107070db/images/6.1.2.2%20-%20Sonarr%20-%20Docker%20Compose%20file%20documentation.png)
+![Sonarr Docker Compose File Documentation](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/039564adae0c984cda3fcd746f093989107070db/images/6.1.2.2%20-%20Sonarr%20-%20Docker%20Compose%20file%20documentation.png)
 </details>
 
 #### 6.1.3 Starting the Sonarr Container
@@ -591,7 +591,7 @@ You should currently be in the Sonarr directory `/opt/sonarr`. If not, navigate 
 cd /opt/sonarr && sudo docker compose up -d
 ```
 
-![Start Sonarr container](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/85904174b34f10f414bf9d75843c87264a0b817b/images/6.1.3%20-%20Start%20Sonarr%20container.png)
+![Start Sonarr Docker Container](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/85904174b34f10f414bf9d75843c87264a0b817b/images/6.1.3%20-%20Start%20Sonarr%20container.png)
 
 > `docker compose up` creates and starts the container using the configuration in `docker-compose.yml`.
 > `-d` runs the container in the background, allowing it to continue running after you close the terminal.
@@ -611,7 +611,7 @@ All media automation tools are accessible using the same server IP address (`192
 
 Sonarr uses port **8989** by default, as specified in its Docker Compose configuration:
 
-![Sonarr default port](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/31701f9273d0d1aadf1c159920ac92a73c83b498/images/6.1.4.1%20-%20Sonarr%20default%20port.png)
+![Sonarr Default Port](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/31701f9273d0d1aadf1c159920ac92a73c83b498/images/6.1.4.1%20-%20Sonarr%20default%20port.png)
 
 Open a browser and go to `http://{your_ip_here}:8989`
 My Sonarr is accessible at `http://192.168.1.229:8989`
@@ -623,4 +623,28 @@ On the first launch, Sonarr may prompt you to configure authentication.
 Choose `Forms` as the authentication method, then create a username and password to secure access to the Sonarr Web UI. After completing auth setup, the Sonarr Web UI will open. It looks similar to the screenshot below.
 
 ![Sonar Web UI](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/a029bdf478965e6befabe6e8e991c75f8c50ec93/images/6.1.4.2%20-%20Sonar%20Web%20UI.png)
+
+#### 6.1.5 - Configuring Sonarr Root Folder
+
+**Root Folder** tells Sonarr where to organize and store TV shows after they have been downloaded.
+
+* Open `Settings` → `Media Management`.
+* Scroll down to the `Root Folders` section.
+* Click `Add Root Folder`.
+* Select your root folder directory.
+
+![Add Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/81904c665e9a2fa80db505e6052de27ada0efafb/images/6.1.5.2%20-%20Sonarr%20-%20add%20root%20folder%201.png)
+
+In our setup, the Root Folder Directory is `/data/media/tv`.
+
+![My Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/81904c665e9a2fa80db505e6052de27ada0efafb/images/6.1.5.3%20-%20Sonarr%20-%20add%20root%20folder%202.png)
+
+<details>
+<summary><strong>Why use <code>/data</code> instead of <code>/mnt/jellyfin</code>?</strong></summary>
+  
+I use `/data/media/tv` because my Docker Compose configuration maps `/mnt/jellyfin` on the host to `/data` inside the container.
+
+![Sonarr Docker Volume Mapping](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1ae55f6526f95463209410906688e15dc39d1e3c/images/6.1.5.1%20-%20Sonarr%20-%20Docker%20Volume%20Mapping.png)
+
+</details>
 
