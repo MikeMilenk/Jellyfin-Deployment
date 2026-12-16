@@ -308,7 +308,7 @@ We'll also use **sha256sum** to verify its integrity. It's included with Ubuntu 
 sha256sum --version
 ```
 
-![my shasum version](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f92782921cb8182e832e4ad6a6241ffdde43554d/images/4.1%20-%20shasum%20version.png)
+![my SHAsum version](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f92782921cb8182e832e4ad6a6241ffdde43554d/images/4.1%20-%20shasum%20version.png)
 
 If it's missing, install it:
 
@@ -341,7 +341,7 @@ sudo bash install-debuntu.sh
 
 ### 4.3 Start and Enable the Service
 
-Enable Jellyfin to start automatically at boot and start the service:
+Enable **Jellyfin** to start automatically at boot and start the service:
 
 ```bash
 sudo systemctl enable --now jellyfin
@@ -441,7 +441,7 @@ This command creates the same directory structure as mine.
 
 > **Setting Folder Permissions**
 >
-> To ensure Jellyfin and the automation tools can access the media folders, run:
+> To ensure **Jellyfin** and the automation tools can access the media folders, run:
 >
 > ```bash
 > sudo chown -R mike:1000 /mnt/jellyfin
@@ -589,7 +589,7 @@ Save and exit the configuration file..
 
 You should currently be in the Sonarr directory `/opt/sonarr`. If not, navigate to it and start the container in detached mode (`-d`):
 
-```yaml
+```bash
 cd /opt/sonarr && sudo docker compose up -d
 ```
 
@@ -677,7 +677,7 @@ services:
 
 Before starting the Radarr container, make sure you are in the `/opt/radarr` directory. If not, navigate there first.
 
-```yaml
+```bash
 cd /opt/radarr && sudo docker compose up -d
 ```
 
@@ -700,8 +700,79 @@ After completing the authentication setup, the Radarr Web UI should open.
 
 ![Radarr Web UI](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/348de08061011c04b82b248c2fe37f46aea9b285/images/6.2.4.2%20-%20Radarr%20Welcome%20page.jpg)
 
+### 6.3 Prowlarr Deployment
 
+**Prowlarr** manages indexers (torrent trackers and other sources) and connects them to **Sonarr** and **Radarr**. Instead of configuring indexers separately in each application, we manage them centrally through **Prowlarr**.
 
+#### 6.3.1 Creating Prowlarr Configuration Directory
+
+```bash
+sudo mkdir -p /opt/prowlarr/config
+cd /opt/prowlarr
+```
+
+#### 6.3.2 Creating Prowlarr Docker Compose File
+
+```bash
+sudo nano docker-compose.yml
+```
+
+Add the following configuration:
+
+```yaml
+services:
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+    volumes:
+      - /opt/prowlarr/config:/config
+    ports:
+      - 9696:9696
+    restart: unless-stopped
+```
+
+> **Prowlarr** is configured to use port `9696` by default.
+
+![Prowlarr Docker Compose File](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/b0652d7401497987df6c6fd5626774778bb35bcc/images/6.3.2.1%20-%20Prowlarr%20-%20Create%20Docker%20Compose%20file.png)
+
+<details>
+<summary><strong>Source</strong></summary>
+
+[LinuxServer.io - Prowlarr Docker Compose Guide](https://docs.linuxserver.io/images/docker-prowlarr/#docker-compose-recommended-click-here-for-more-info)
+
+![Prowlarr Docker Compose File Documentation](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/b0652d7401497987df6c6fd5626774778bb35bcc/images/6.3.2.2%20-%20Prowlarr%20-%20Docker%20Compose%20file%20documentation.png)
+</details>
+
+#### 6.3.3 Starting the Prowlarr Container
+
+Again, make sure you are in the `/opt/prowlarr` directory. If not, navigate there first.
+
+```bash
+cd /opt/prowlarr && sudo docker compose up -d
+```
+
+![Start Prowlarr Docker Container](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/66e7c4959057c172c138f8f2560fdd483e0d17b2/images/6.3.3%20-%20Start%20Prowlarr%20Docker%20Container.png)
+
+> Docker Compose will automatically pull the **Prowlarr** image if it isn't already available locally.
+
+#### 6.3.4 Accessing the Prowlarr Web Interface
+
+We know that **Prowlarr** uses port **`9696`** by default.
+
+Open a browser and go to `http://{your_ip_here}:9696`
+My Prowlarr is accessible at `http://192.168.1.229:9696`
+
+Similar to **Sonarr**, you'll be greeted with an initial authentication setup screen. The process is identical: choose `Forms` as the Authentication Method, create a **username** and **password** that you'll use for future logins to the Radarr Web UI.
+
+![Radarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/138b9d13ec23babb2c3825be113a0dee2109a8d1/images/6.2.4.1%20-%20Radarr%20Auth%20Setup.png)
+
+After completing the authentication setup, the Radarr Web UI should open.
+
+![Radarr Web UI](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/348de08061011c04b82b248c2fe37f46aea9b285/images/6.2.4.2%20-%20Radarr%20Welcome%20page.jpg)
 
 
 
@@ -768,9 +839,12 @@ The reason is that our Docker Compose configuration maps `/mnt/jellyfin` on the 
 
 The overall setup process for Radarr is identical to Sonarr. Navigate to `Settings` → `Media Management` → `Root Folders`.
 
+![Add Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1643140cc989818501f96e706099db5bfa5d9f02/images/Radarr%20-%20add%20root%20folder%201.png)
+
 Click `Add Root Folder` and select:
 
 ```bash
 /data/media/movies
 ```
 
+![My Radarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1643140cc989818501f96e706099db5bfa5d9f02/images/Radarr%20-%20add%20root%20folder%202.png)
