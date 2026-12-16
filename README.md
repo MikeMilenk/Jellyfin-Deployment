@@ -527,7 +527,7 @@ sudo systemctl status docker
 
 If the service shows `enabled` and `active (running)`, Docker is configured to start automatically at boot and is currently running correctly.
 
-## 6. Media Automation
+## 6. Media Automation Tools Deployment
 
 Here we'll  deploy and configure the ***ARR** media automation tools (**Radarr**, **Sonarr**, and **Prowlarr**) and connect them with **Jellyfin** and later with **qBittorrent**. This will allow the tools to work together to automate media downloads and organize your library.
 
@@ -763,23 +763,92 @@ cd /opt/prowlarr && sudo docker compose up -d
 
 We know that **Prowlarr** uses port **`9696`** by default.
 
-Open a browser and go to `http://{your_ip_here}:9696`
+Go to `http://{your_ip_here}:9696`
 My Prowlarr is accessible at `http://192.168.1.229:9696`
 
-Similar to **Sonarr**, you'll be greeted with an initial authentication setup screen. The process is identical: choose `Forms` as the Authentication Method, create a **username** and **password** that you'll use for future logins to the Radarr Web UI.
+The initial authentication setup when accessing the **Prowlarr** Web UI is identical to the previous tools.
 
-![Radarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/138b9d13ec23babb2c3825be113a0dee2109a8d1/images/6.2.4.1%20-%20Radarr%20Auth%20Setup.png)
+![Prowlarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1747f775fb0a5cd341a4f9c87ed5df5be6048c8/images/6.3.4%20-%20Prowlarr%20Auth%20Setup.png)
 
-After completing the authentication setup, the Radarr Web UI should open.
+### 6.4 qBittorrent Deployment
 
-![Radarr Web UI](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/348de08061011c04b82b248c2fe37f46aea9b285/images/6.2.4.2%20-%20Radarr%20Welcome%20page.jpg)
+**qBittorrent** is a torrent client that downloads movies, TV shows, and other files from the internet using torrent links through the BitTorrent peer-to-peer (P2P) network.
+
+#### 6.4.1 Creating qBittorrent Configuration Directory
+
+```bash
+sudo mkdir -p /opt/qbittorrent/config
+sudo mkdir -p /opt/gluetun
+```
+
+#### 6.4.2 Creating qBittorrent Docker Compose File
+
+```bash
+sudo nano docker-compose.yml
+```
+
+> This section covers the basic setup based on the [official documentation](https://docs.linuxserver.io/images/docker-qbittorrent/).
+>
+>In the next chapter, we'll move on to a more customized setup of our infrastructure, focusing on protecting our public IP address. We'll also start integrating all these tools into a single, interconnected media automation stack.
+
+Add the following configuration:
+
+```yaml
+services:
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+    volumes:
+      - /opt/prowlarr/config:/config
+    ports:
+      - 9696:9696
+    restart: unless-stopped
+```
+
+> **Prowlarr** is configured to use port `9696` by default.
+
+![Prowlarr Docker Compose File](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/b0652d7401497987df6c6fd5626774778bb35bcc/images/6.3.2.1%20-%20Prowlarr%20-%20Create%20Docker%20Compose%20file.png)
+
+<details>
+<summary><strong>Source</strong></summary>
+
+[LinuxServer.io - Prowlarr Docker Compose Guide](https://docs.linuxserver.io/images/docker-prowlarr/#docker-compose-recommended-click-here-for-more-info)
+
+![Prowlarr Docker Compose File Documentation](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/b0652d7401497987df6c6fd5626774778bb35bcc/images/6.3.2.2%20-%20Prowlarr%20-%20Docker%20Compose%20file%20documentation.png)
+</details>
+
+#### 6.3.3 Starting the Prowlarr Container
+
+Again, make sure you are in the `/opt/prowlarr` directory. If not, navigate there first.
+
+```bash
+cd /opt/prowlarr && sudo docker compose up -d
+```
+
+![Start Prowlarr Docker Container](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/66e7c4959057c172c138f8f2560fdd483e0d17b2/images/6.3.3%20-%20Start%20Prowlarr%20Docker%20Container.png)
+
+> Docker Compose will automatically pull the **Prowlarr** image if it isn't already available locally.
+
+#### 6.3.4 Accessing the Prowlarr Web Interface
+
+We know that **Prowlarr** uses port **`9696`** by default.
+
+Go to `http://{your_ip_here}:9696`
+My Prowlarr is accessible at `http://192.168.1.229:9696`
+
+The initial authentication setup when accessing the **Prowlarr** Web UI is identical to the previous tools.
+
+![Prowlarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1747f775fb0a5cd341a4f9c87ed5df5be6048c8/images/6.3.4%20-%20Prowlarr%20Auth%20Setup.png)
 
 
 
 
 
-
-
+In our setup, qBittorrent handles the actual downloads, while Gluetun routes its network traffic through a VPN to protect our public IP address.
 
 
 
