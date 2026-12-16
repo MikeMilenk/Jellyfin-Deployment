@@ -616,7 +616,7 @@ On the first launch, Sonarr may prompt you to configure authentication.
 
 Choose `Forms` as the Authentication Method, then create a **username** and **password** to secure access to the Sonarr Web UI. After completing auth setup, the Sonarr Web UI will open. It looks similar to the screenshot below.
 
-![Sonar Web UI](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/a029bdf478965e6befabe6e8e991c75f8c50ec93/images/6.1.4.2%20-%20Sonar%20Web%20UI.png)
+![Sonar Web UI](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/ecd7d9fc44c3ff5ba70feb95b0bdcb565f0e8043/images/6.1.4.2%20-%20Sonarr%20Web%20UI.png)
 
 > At this stage, **Sonarr** has been successfully deployed. We'll now move on to deploying the remaining ***ARR** tools.
 
@@ -694,9 +694,11 @@ My Radarr is accessible at `http://192.168.1.229:7878`
 
 Similar to **Sonarr**, you'll be greeted with an initial authentication setup screen. The process is identical: choose `Forms` as the Authentication Method, create a **username** and **password** that you'll use for future logins to the Radarr Web UI.
 
-![Radarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/6a82e439107ac19ff88e0f6b0234aefbfe220d92/images/6.2.4%20-%20Radarr%20Auth%20Setup.png)
+![Radarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/138b9d13ec23babb2c3825be113a0dee2109a8d1/images/6.2.4.1%20-%20Radarr%20Auth%20Setup.png)
 
+After completing the authentication setup, the Radarr Web UI should open.
 
+![Radarr Web UI](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/348de08061011c04b82b248c2fe37f46aea9b285/images/6.2.4.2%20-%20Radarr%20Welcome%20page.jpg)
 
 
 
@@ -737,7 +739,7 @@ All containers should show a status of `Up`.
 ---
 
 
-#### 6.1.5 - Configuring Sonarr Root Folder
+####  Configuring Sonarr Root Folder
 
 **Root Folder** tells Sonarr where to organize and store TV shows after they have been downloaded.
 
@@ -746,11 +748,11 @@ All containers should show a status of `Up`.
 * Click `Add Root Folder`.
 * Select your root folder directory.
 
-![Add Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/81904c665e9a2fa80db505e6052de27ada0efafb/images/6.1.5.2%20-%20Sonarr%20-%20add%20root%20folder%201.png)
+![Add Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/b1ed2cd5f24a87b0d85127e3941adec8ad2b87cf/images/Sonarr%20-%20add%20root%20folder%201.png)
 
 In our setup, the Root Folder Directory is `/data/media/tv`.
 
-![My Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/81904c665e9a2fa80db505e6052de27ada0efafb/images/6.1.5.3%20-%20Sonarr%20-%20add%20root%20folder%202.png)
+![My Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/510eeea5f46a8bcc473db6f42772e49696df0879/images/Sonarr%20-%20add%20root%20folder%202.png)
 
 <details>
 <summary><strong>Why use <code>/data</code> instead of <code>/mnt/jellyfin</code>?</strong></summary>
@@ -761,3 +763,14 @@ The reason is that our Docker Compose configuration maps `/mnt/jellyfin` on the 
 
 ![Sonarr Docker Volume Mapping](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1ae55f6526f95463209410906688e15dc39d1e3c/images/6.1.5.1%20-%20Sonarr%20-%20Docker%20Volume%20Mapping.png)
 </details>
+
+### Configuring Radarr Root Folder
+
+The overall setup process for Radarr is identical to Sonarr. Navigate to `Settings` → `Media Management` → `Root Folders`.
+
+Click `Add Root Folder` and select:
+
+```bash
+/data/media/movies
+```
+
