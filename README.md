@@ -945,9 +945,11 @@ For this setup, I'll be using **Mullvad VPN** as my VPN provider.
 
 > One thing worth mentioning is that **Mullvad** doesn't support port forwarding. This may affect torrenting, as some peers may not be able to establish incoming connections to qBittorrent.
 >
-> However, this has not been a major issue in my setup. After approximately 1 month of use, I haven't noticed any significant problems.
+> However, this has not been a major issue in my setup. After approximately 1 month of use, I haven't noticed any significant problems. I don't really need port forwarding, as I can access the qBittorrent Web UI remotely, even outside my local network, using Tailscale.
 >
 > I may switch to a VPN provider that supports port forwarding in the future and update this guide accordingly.
+
+First, we need to generate and download a **WireGuard configuration file** from our VPN provider.
 
 <details>
 <summary><strong>For those who use Mullvad, here's how I generated WireGuard configuration file.</strong></summary>
@@ -956,22 +958,24 @@ I performed this setup on a separate computer, since it has a graphical interfac
 
 1. Open the [Mullvad website](https://mullvad.net/).
 2. Navigate to `Downloads` → `WireGuard configuration`.
+   
   ![Mullvad Account page](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0ec4d5281506586217fe2bdda937844436844a60/images/6.5.2.1%20-%20Mullvad%20-%20Generate%20WireGuard%20config.png)
-3. Select `Linux` as the OS and click `Generate Key`.
 
-  ![Mullvad WireGuard config file generator](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0ec4d5281506586217fe2bdda937844436844a60/images/6.5.2.2%20-%20Mullvad%20-%20Generate%20WireGuard%20config.png)
+4. Select `Linux` as the OS and click `Generate Key`.
 
   A WireGuard key will be generated, and additional configuration options will appear below it.
   
+  ![Mullvad WireGuard config file generator](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0ec4d5281506586217fe2bdda937844436844a60/images/6.5.2.2%20-%20Mullvad%20-%20Generate%20WireGuard%20config.png)
+
   > The private key shown in the screenshot is for demo purposes only. It's not a real production key and isn't used in an actual VPN connection.
 
 6. Select an `exit location`.
 
    I chose a server in Romania. This was simply my personal preference based on the server location and its privacy reputation.
+  
+![Configuring Mullvad WireGuard file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0ec4d5281506586217fe2bdda937844436844a60/images/6.5.2.3%20-%20Mullvad%20-%20Generate%20WireGuard%20config.png)
 
-   ![Configuring Mullvad WireGuard file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0ec4d5281506586217fe2bdda937844436844a60/images/6.5.2.3%20-%20Mullvad%20-%20Generate%20WireGuard%20config.png)
-
-8. **Configure Content Blocking.**
+8. Configure Content Blocking.
 
    I enabled only the **Malware** filter but left other filters disabled. While these options can block unwanted content, they may also interfere with certain websites and services by blocking domains that some applications rely on. Since I already use [AdGuard Home](https://github.com/MikeMilenk/Adguard-Home-Deployment.git) for DNS-level ad and tracker blocking in my homelab, I decided not to enable these additional filters here.
 
@@ -980,6 +984,37 @@ I performed this setup on a separate computer, since it has a graphical interfac
    We'll use this file to configure Gluetun on our Jellyfin VM.
 
 </details>
+
+Once downloaded, transfer the file to your Linux server and place it in `/opt/gluetun/`. I transferred the file from my local computer to the server using SSH. Once I create a separate guide on how to set up SSH access I'll add a link to it here.
+
+The downloaded WireGuard configuration file is saved in the `Downloads` folder on my Mac. To transfer it to the Linux server, I use `scp` over SSH:
+
+```bash
+scp ~/Downloads/wireguard.conf mike@jellyfin:/home/mike/
+```
+
+Once transferred, move the file to the Gluetun configuration directory:
+
+```bash
+sudo mv /home/mike/wireguard.conf /opt/gluetun/wireguard.conf
+```
+
+Set the appropriate file permissions:
+
+```bash
+sudo chmod 600 /opt/gluetun/wireguard.conf
+```
+
+This file contains the WireGuard connection settings that Gluetun will use to establish the VPN connection.
+
+Now that the WireGuard configuration file has been downloaded, we need to transfer it to our Linux server.
+
+
+
+
+
+
+
 
 
 ### 6.6 
