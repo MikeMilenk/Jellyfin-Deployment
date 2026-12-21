@@ -12,17 +12,17 @@ As I add more tools and expand my media server setup, I will continue updating t
 
 ## Table of Contents
 
-- [1. Creating new VM in Proxmox](#1-creating-new-vm-in-proxmox)
-- [2. Installing Ubuntu Server](#2-installing-ubuntu-server)
+- [**1. Creating new VM in Proxmox**](#1-creating-new-vm-in-proxmox)
+- [**2. Installing Ubuntu Server**](#2-installing-ubuntu-server)
   - [2.1 Network Configuration](#21-network-configuration)
   - [2.2 Storage Configuration](#22-storage-configuration)
-- [3. Attach and Configure the Media HDD](#3-attach-and-configure-the-media-hdd)
+- [**3. Attach and Configure the Media HDD**](#3-attach-and-configure-the-media-hdd)
   - [3.1 Prepare the HDD on the Proxmox Host](#31-prepare-the-hdd-on-the-proxmox-host)
   - [3.2 Attach a Disk Partition to the VM](#32-attach-a-disk-partition-to-the-vm)
   - [3.3 Create a new Mount Point](#33-create-a-new-mount-point)
   - [3.4 Configure Automatic Mounting](#34-configure-automatic-mounting)
   - [3.5 Configure VM Automatic Startup in Proxmox](#35-configure-vm-automatic-startup-in-proxmox)
-- [4. Jellyfin Installation](#4-jellyfin-installation)
+- [**4. Jellyfin Installation**](#4-jellyfin-installation)
   - [4.1 Preparing for the Installation](#41-preparing-for-the-installation)
   - [4.2 Download and Install Jellyfin](#42-download-and-install-jellyfin)
   - [4.3 Start and Enable the Service](#43-start-and-enable-the-service)
@@ -30,11 +30,11 @@ As I add more tools and expand my media server setup, I will continue updating t
   - [4.5 Creating the Media Folder Structure](#45-creating-the-media-folder-structure)
   - [4.6 Adding Media Libraries to Jellyfin](#46-adding-media-libraries-to-jellyfin)
   - [4.7 Checking the Libraries](#47-checking-the-libraries)
-- [5. Installing Docker](#5-installing-docker)
+- [**5. Installing Docker**](#5-installing-docker)
   - [5.1 Installing Docker and Docker Compose](#51-installing-docker-and-docker-compose)
   - [5.2 Enabling Docker](#52-enabling-docker)
   - [5.3 Verifying the Installation](#53-verifying-the-installation)
-- [6. Media Automation Tools Deployment](#6-media-automation-tools-deployment)
+- [**6. Media Automation Tools Deployment**](#6-media-automation-tools-deployment)
   - [6.1 Sonarr Deployment](#61-sonarr-deployment)
     - [6.1.1 Creating Sonarr Configuration Directory](#611-creating-sonarr-configuration-directory)
     - [6.1.2 Creating Sonarr Docker Compose File](#612-creating-sonarr-docker-compose-file)
@@ -54,6 +54,8 @@ As I add more tools and expand my media server setup, I will continue updating t
   - [6.4 qBittorrent Deployment](#64-qbittorrent-deployment)
     - [6.4.1 Creating qBittorrent Configuration Directory](#641-creating-qbittorrent-configuration-directory)
     - [6.4.2 Creating qBittorrent Docker Compose File](#642-creating-qbittorrent-docker-compose-file)
+
+
 - [Configuring Sonarr Root Folder](#configuring-sonarr-root-folder)
 - [Configuring Radarr Root Folder](#configuring-radarr-root-folder)
 
@@ -580,16 +582,18 @@ The basic deployment process is identical for all these tools. I'll cover the di
 
 #### 6.1.1 Creating Sonarr Configuration Directory
 
-First, create a directory for Sonarr and its configuration files under `/opt` and then navigate to the Sonarr directory::
+First, create a directory for Sonarr and its configuration files under `/opt`:
 
 ```bash
 sudo mkdir -p /opt/sonarr/config
-cd /opt/sonarr
 ```
 
 #### 6.1.2 Creating Sonarr Docker Compose File
 
+Navigate to the Sonarr directory and edit `docker-compose.yml` using nano:
+
 ```bash
+cd /opt/sonarr
 sudo nano /opt/sonarr/docker-compose.yml
 ```
 
@@ -672,12 +676,12 @@ Create a directory for Radarr configuration files:
 
 ```bash
 sudo mkdir -p /opt/radarr/config
-cd /opt/radarr
 ```
 
 #### 6.2.2 Creating Radarr Docker Compose File
 
 ```bash
+cd /opt/radarr
 sudo nano docker-compose.yml
 ```
 
@@ -747,12 +751,12 @@ After completing the authentication setup, the Radarr Web UI should open.
 
 ```bash
 sudo mkdir -p /opt/prowlarr/config
-cd /opt/prowlarr
 ```
 
 #### 6.3.2 Creating Prowlarr Docker Compose File
 
 ```bash
+cd /opt/prowlarr
 sudo nano docker-compose.yml
 ```
 
@@ -813,66 +817,80 @@ The initial authentication setup when accessing the **Prowlarr** Web UI is ident
 
 **qBittorrent** is a torrent client that downloads movies, TV shows, and other files from the internet using torrent links through the BitTorrent peer-to-peer (P2P) network.
 
+> This section covers the basic setup without a VPN based on the [official documentation](https://docs.linuxserver.io/images/docker-qbittorrent/) and configure access to its Web UI.
+>
+> In the next chapter, we will introduce **Gluetun** and will move on to a more customized setup of our infrastructure, focusing on protecting our public IP address.
+
 #### 6.4.1 Creating qBittorrent Configuration Directory
 
 ```bash
 sudo mkdir -p /opt/qbittorrent/config
-sudo mkdir -p /opt/gluetun
 ```
 
 #### 6.4.2 Creating qBittorrent Docker Compose File
 
 ```bash
+cd /opt/qbittorrent
 sudo nano docker-compose.yml
 ```
-
-> This section covers the basic setup based on the [official documentation](https://docs.linuxserver.io/images/docker-qbittorrent/).
->
->In the next chapter, we'll move on to a more customized setup of our infrastructure, focusing on protecting our public IP address. We'll also start integrating all these tools into a single, interconnected media automation stack.
 
 Add the following configuration:
 
 ```yaml
 services:
-  prowlarr:
-    image: lscr.io/linuxserver/prowlarr:latest
-    container_name: prowlarr
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+
     environment:
       - PUID=1000
       - PGID=1000
+      - UMASK=002
       - TZ=Etc/UTC
+      - WEBUI_PORT=8080
+      - TORRENTING_PORT=6881
+
     volumes:
-      - /opt/prowlarr/config:/config
+      - /opt/qbittorrent/config:/config
+      - /mnt/jellyfin:/data
+
     ports:
-      - 9696:9696
+      - "8080:8080/tcp"
+      - "6881:6881/tcp"
+      - "6881:6881/udp"
+
     restart: unless-stopped
 ```
 
-> **Prowlarr** is configured to use port `9696` by default.
+> **qBittorrent** is configured to use port `8080` by default.
+>
+> `6881` – port for incoming BitTorrent connections.
+>
+> `/opt/qbittorrent/config` – stores container configuration.
+>
+> `/mnt/jellyfin:/data` – provides access to the media HDD.
+>
+> `PUID` and `PGID` – specify the user and group IDs (1000).
 
-![Prowlarr Docker Compose File](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/b0652d7401497987df6c6fd5626774778bb35bcc/images/6.3.2.1%20-%20Prowlarr%20-%20Create%20Docker%20Compose%20file.png)
+![qBittorrent Docker Compose File](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/caf6adb6facb422dd2c168bb46a7a28629c8b864/images/6.4.2.1%20-%20Qbittorent%20-%20Create%20Docker%20Compose%20file.png)
 
 <details>
 <summary><strong>Source</strong></summary>
 
-[LinuxServer.io - Prowlarr Docker Compose Guide](https://docs.linuxserver.io/images/docker-prowlarr/#docker-compose-recommended-click-here-for-more-info)
+[LinuxServer.io - qBittorrent Docker Compose Guide](https://docs.linuxserver.io/images/docker-qbittorrent/#docker-compose-recommended-click-here-for-more-info)
 
-![Prowlarr Docker Compose File Documentation](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/b0652d7401497987df6c6fd5626774778bb35bcc/images/6.3.2.2%20-%20Prowlarr%20-%20Docker%20Compose%20file%20documentation.png)
+![qBittorrent Docker Compose File Documentation](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/caf6adb6facb422dd2c168bb46a7a28629c8b864/images/6.4.2.2%20-%20qBittorrent%20-%20Docker%20Compose%20file%20documentation.png)
 </details>
 
-#### 6.3.3 Starting the Prowlarr Container
-
-Again, make sure you are in the `/opt/prowlarr` directory. If not, navigate there first.
+#### 6.4.3 Starting the qBittorrent Container
 
 ```bash
-cd /opt/prowlarr && sudo docker compose up -d
+cd /opt/qbittorrent && sudo docker compose up -d
 ```
 
-![Start Prowlarr Docker Container](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/66e7c4959057c172c138f8f2560fdd483e0d17b2/images/6.3.3%20-%20Start%20Prowlarr%20Docker%20Container.png)
+![Start qBittorrent Docker Container](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/128133326edd1b45adce94a07f68ac3d2bc68b2f/images/6.4.3%20-%20Start%20qBittorrent%20Container.png)
 
-> Docker Compose will automatically pull the **Prowlarr** image if it isn't already available locally.
-
-#### 6.3.4 Accessing the Prowlarr Web Interface
+#### 6.4.4 Accessing the qBittorrent Web Interface
 
 We know that **Prowlarr** uses port **`9696`** by default.
 
@@ -884,14 +902,18 @@ The initial authentication setup when accessing the **Prowlarr** Web UI is ident
 ![Prowlarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1747f775fb0a5cd341a4f9c87ed5df5be6048c8/images/6.3.4%20-%20Prowlarr%20Auth%20Setup.png)
 
 
+### 6.5 
 
 
 
-In our setup, qBittorrent handles the actual downloads, while Gluetun routes its network traffic through a VPN to protect our public IP address.
 
 
 
 
+
+### 6.6 
+
+Let's now start integrating all these tools into a single, interconnected media automation stack.
 
 
 ---
