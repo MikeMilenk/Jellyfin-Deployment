@@ -922,6 +922,8 @@ Next, configure the download paths to match our directory structure:
 - Default Save Path: `/data/downloads/complete`
 - Keep incomplete torrents in: `/data/downloads/incomplete`
 
+![qBittorrent Download and Auth settings](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/b387dcdfeb8db415a3d3068763ace4e449b38383/images/6.4.4.3%20-%20qBittorrent%20-%20download%20and%20auth%20settings.png)
+
 Don't forget to click `Save` to apply the changes.
 
 ### 6.5 
