@@ -10,13 +10,52 @@ We will also configure a VPN for selected tools to provide an additional layer o
 
 As I add more tools and expand my media server setup, I will continue updating this guide with new configurations and instructions.
 
+## Table of Contents
 
-
-
-
-
-
-
+- [1. Creating new VM in Proxmox](#1-creating-new-vm-in-proxmox)
+- [2. Installing Ubuntu Server](#2-installing-ubuntu-server)
+  - [2.1 Network Configuration](#21-network-configuration)
+  - [2.2 Storage Configuration](#22-storage-configuration)
+- [3. Attach and Configure the Media HDD](#3-attach-and-configure-the-media-hdd)
+  - [3.1 Prepare the HDD on the Proxmox Host](#31-prepare-the-hdd-on-the-proxmox-host)
+  - [3.2 Attach a Disk Partition to the VM](#32-attach-a-disk-partition-to-the-vm)
+  - [3.3 Create a new Mount Point](#33-create-a-new-mount-point)
+  - [3.4 Configure Automatic Mounting](#34-configure-automatic-mounting)
+  - [3.5 Configure VM Automatic Startup in Proxmox](#35-configure-vm-automatic-startup-in-proxmox)
+- [4. Jellyfin Installation](#4-jellyfin-installation)
+  - [4.1 Preparing for the Installation](#41-preparing-for-the-installation)
+  - [4.2 Download and Install Jellyfin](#42-download-and-install-jellyfin)
+  - [4.3 Start and Enable the Service](#43-start-and-enable-the-service)
+  - [4.4 Initial Web Interface Configuration](#44-initial-web-interface-configuration)
+  - [4.5 Creating the Media Folder Structure](#45-creating-the-media-folder-structure)
+  - [4.6 Adding Media Libraries to Jellyfin](#46-adding-media-libraries-to-jellyfin)
+  - [4.7 Checking the Libraries](#47-checking-the-libraries)
+- [5. Installing Docker](#5-installing-docker)
+  - [5.1 Installing Docker and Docker Compose](#51-installing-docker-and-docker-compose)
+  - [5.2 Enabling Docker](#52-enabling-docker)
+  - [5.3 Verifying the Installation](#53-verifying-the-installation)
+- [6. Media Automation Tools Deployment](#6-media-automation-tools-deployment)
+  - [6.1 Sonarr Deployment](#61-sonarr-deployment)
+    - [6.1.1 Creating Sonarr Configuration Directory](#611-creating-sonarr-configuration-directory)
+    - [6.1.2 Creating Sonarr Docker Compose File](#612-creating-sonarr-docker-compose-file)
+    - [6.1.3 Starting the Sonarr Container](#613-starting-the-sonarr-container)
+    - [6.1.4 Accessing the Sonarr Web Interface](#614-accessing-the-sonarr-web-interface)
+    - [6.1.5 Initial Authentication Setup](#615-initial-authentication-setup)
+  - [6.2 Radarr Deployment](#62-radarr-deployment)
+    - [6.2.1 Creating Radarr Configuration Directory](#621-creating-radarr-configuration-directory)
+    - [6.2.2 Creating Radarr Docker Compose File](#622-creating-radarr-docker-compose-file)
+    - [6.2.3 Starting the Radarr Container](#623-starting-the-radarr-container)
+    - [6.2.4 Accessing the Radarr Web Interface](#624-accessing-the-radarr-web-interface)
+  - [6.3 Prowlarr Deployment](#63-prowlarr-deployment)
+    - [6.3.1 Creating Prowlarr Configuration Directory](#631-creating-prowlarr-configuration-directory)
+    - [6.3.2 Creating Prowlarr Docker Compose File](#632-creating-prowlarr-docker-compose-file)
+    - [6.3.3 Starting the Prowlarr Container](#633-starting-the-prowlarr-container)
+    - [6.3.4 Accessing the Prowlarr Web Interface](#634-accessing-the-prowlarr-web-interface)
+  - [6.4 qBittorrent Deployment](#64-qbittorrent-deployment)
+    - [6.4.1 Creating qBittorrent Configuration Directory](#641-creating-qbittorrent-configuration-directory)
+    - [6.4.2 Creating qBittorrent Docker Compose File](#642-creating-qbittorrent-docker-compose-file)
+- [Configuring Sonarr Root Folder](#configuring-sonarr-root-folder)
+- [Configuring Radarr Root Folder](#configuring-radarr-root-folder)
 
 ## 1. Creating new VM in Proxmox
 
@@ -917,3 +956,4 @@ Click `Add Root Folder` and select:
 ```
 
 ![My Radarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1643140cc989818501f96e706099db5bfa5d9f02/images/Radarr%20-%20add%20root%20folder%202.png)
+
