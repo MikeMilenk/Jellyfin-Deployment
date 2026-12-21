@@ -990,27 +990,132 @@ Once downloaded, transfer the file to your Linux server and place it in `/opt/gl
 The downloaded WireGuard configuration file is saved in the `Downloads` folder on my Mac. To transfer it to the Linux server, I use `scp` over SSH:
 
 ```bash
-scp ~/Downloads/wireguard.conf mike@jellyfin:/home/mike/
+scp /path/to/wireguard.conf username@server-ip:/home/username/
 ```
 
-Once transferred, move the file to the Gluetun configuration directory:
+> My config file was named `ro-buh-wg-012.conf` and was saved in the `~/Downloads` folder on my Mac. Your file may have a different name or location, so adjust the command accordingly. This is what my command looked like:
+> ```bash
+> scp ~/Downloads/ro-buh-wg-012.conf mike@jellyfin:/home/mike/
+> ```
+> ![Transfer WireGuard file to Linux Server](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/defd68de1f1924e8fd279ee20e853054e98df2ae/images/6.5.2.4%20-%20Transfer%20WireGuard%20file%20to%20Linux%20Server.png)
+
+Once transferred, move the WireGuard configuration file to the Gluetun `/opt` configuration directory and rename it to `wireguard.conf`:
 
 ```bash
-sudo mv /home/mike/wireguard.conf /opt/gluetun/wireguard.conf
+sudo mv /home/mike/ro-buh-wg-012.conf /opt/gluetun/wireguard.conf
 ```
 
-Set the appropriate file permissions:
+This file contains the WireGuard connection settings that **Gluetun** will use to establish the VPN connection. Set restrictive file permissions to ensure that only the file owner (`root`) can read and modify the WireGuard configuration file:
 
 ```bash
 sudo chmod 600 /opt/gluetun/wireguard.conf
 ```
 
-This file contains the WireGuard connection settings that Gluetun will use to establish the VPN connection.
+#### 6.5.3 Updating the Docker Compose File
 
-Now that the WireGuard configuration file has been downloaded, we need to transfer it to our Linux server.
+Next, we'll update the existing qBittorrent Docker Compose configuration to add Gluetun and route qBittorrent's network traffic through the VPN. Navigate to the qBittorrent directory and open the existing Docker Compose file:
 
+```bash
+cd /opt/qbittorrent
+nano docker-compose.yml
+```
 
+Before replacing the configuration, we'll make a backup of the current file just in case:
 
+```bash
+sudo cp docker-compose.yml docker-compose.yml.bak
+```
+
+![Backing up qBittorrent docker compose file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/482d143fa0645d25c1aa37018fb6ebdaf1f5d85c/images/6.5.3.1%20-%20Backing%20up%20qBittorrent%20docker%20compose%20file.png)
+
+Replace the existing contents of `docker-compose.yml` with the following configuration:
+
+```yaml
+services:
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    container_name: gluetun
+
+    cap_add:
+      - NET_ADMIN
+
+    devices:
+      - /dev/net/tun:/dev/net/tun
+
+    volumes:
+      - /opt/gluetun/wireguard.conf:/gluetun/wireguard/wg0.conf:ro
+
+    environment:
+      - VPN_SERVICE_PROVIDER=custom
+      - VPN_TYPE=wireguard
+      - TZ=Etc/UTC
+      - FIREWALL=on
+      - FIREWALL_INPUT_PORTS=8080
+
+    ports:
+      - "8080:8080/tcp"
+
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+
+    network_mode: "service:gluetun"
+
+    depends_on:
+      gluetun:
+        condition: service_healthy
+
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - UMASK=002
+      - TZ=Etc/UTC
+      - WEBUI_PORT=8080
+      - TORRENTING_PORT=6881
+
+    volumes:
+      - /opt/qbittorrent/config:/config
+      - /mnt/jellyfin:/data
+
+    restart: unless-stopped
+```
+
+Save and exit.
+
+<details>
+<summary><strong>Documentation Sources</strong></summary>
+
+This setup is a combination of several guides and official documentation and was adapted to fit my own infrastructure and requirements:
+
+| Documentation | Purpose |
+|---|---|
+[Custom WireGuard Configuration](https://github.com/qdm12/gluetun-wiki/blob/main/setup/providers/custom.md) | Configuring a custom WireGuard VPN connection. |
+[WireGuard Options](https://github.com/qdm12/gluetun-wiki/blob/main/setup/options/wireguard.md) | Configuring the WireGuard configuration file path. |
+[Firewall Options](https://github.com/qdm12/gluetun-wiki/blob/main/setup/options/firewall.md) | Configuring firewall rules and network access. |
+[Docker Compose Guide](https://gluetun.org/guides/docker-compose/) | Routing other Docker containers through Gluetun. |
+[qBittorrent Docker Documentation](https://docs.linuxserver.io/images/docker-qbittorrent/) | Configuring the qBittorrent container, environment variables, ports, and volume mappings. |
+
+</details>
+
+Before starting the containers, validate the Compose file:
+
+```bash
+docker compose config
+```
+
+If the configuration is valid, Docker Compose will display the parsed configuration without reporting any errors.
+
+#### 6.5.4 Starting updated qBittorrent Container
+
+```bash
+sudo docker compose up -d
+```
+
+> If you started the qBittorrent container in the previous step, running this command again will update its configuration based on the modified `docker-compose.yml` file. Docker Compose will recreate the container if necessary.
+
+As you can see, Docker Compose has started 2 containers: **qBittorrent** and **Gluetun**. Gluetun was automatically deployed alongside qBittorrent because it is defined as a separate service in the same Docker Compose file. qBittorrent depends on Gluetun and uses its network stack to route all network traffic through the VPN connection.
 
 
 
