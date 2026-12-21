@@ -872,7 +872,7 @@ services:
 >
 > `PUID` and `PGID` – specify the user and group IDs (1000).
 
-![qBittorrent Docker Compose File](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/caf6adb6facb422dd2c168bb46a7a28629c8b864/images/6.4.2.1%20-%20Qbittorent%20-%20Create%20Docker%20Compose%20file.png)
+![qBittorrent Docker Compose File](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/6c39365c2caec822cceeacc90694c30a62f5df0e/images/6.4.2.1%20-%20qBittorent%20-%20Create%20Docker%20Compose%20file.png)
 
 <details>
 <summary><strong>Source</strong></summary>
@@ -892,15 +892,37 @@ cd /opt/qbittorrent && sudo docker compose up -d
 
 #### 6.4.4 Accessing the qBittorrent Web Interface
 
-We know that **Prowlarr** uses port **`9696`** by default.
+Since **qBittorrent** uses port **`8080`** by default.
 
-Go to `http://{your_ip_here}:9696`
-My Prowlarr is accessible at `http://192.168.1.229:9696`
+Go to `http://{your_ip_here}:8080`
+My qBittorrent is accessible at `http://192.168.1.229:8080`
 
-The initial authentication setup when accessing the **Prowlarr** Web UI is identical to the previous tools.
+Even on your first access to the qBittorrent Web UI, you'll be prompted to enter a username and password.
 
-![Prowlarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1747f775fb0a5cd341a4f9c87ed5df5be6048c8/images/6.3.4%20-%20Prowlarr%20Auth%20Setup.png)
+![qBittorrent Login Page](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/16d3519620a3e9a4d48ae679fb4a68fe8aed6941/images/6.4.4.1%20-%20qBittorrent%20Login%20Page.png)
 
+To retrieve the temporary credentials, run:
+
+```bash
+docker logs qbittorrent
+```
+
+At the bottom of the output, look for the `administrator username` and `administrator password`. Use the displayed credentials to log in to the Web UI.
+
+![qBittorent temp credentials](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/16d3519620a3e9a4d48ae679fb4a68fe8aed6941/images/6.4.4.2%20-%20qBittorent%20temp%20credentials.png)
+
+#### 6.4.5 Configuring New Credentials and Download Paths
+
+First, change the temporary Web UI credentials to your own username and password.
+
+Navigate to `Tools` → `Options` → `Web UI` → `Authentication` → `User` and update the `Username` and `Password`.
+
+Next, configure the download paths to match our directory structure:
+
+- Default Save Path: `/data/downloads/complete`
+- Keep incomplete torrents in: `/data/downloads/incomplete`
+
+Don't forget to click `Save` to apply the changes.
 
 ### 6.5 
 
