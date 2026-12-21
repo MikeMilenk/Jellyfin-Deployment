@@ -926,13 +926,60 @@ Next, configure the download paths to match our directory structure:
 
 Don't forget to click `Save` to apply the changes.
 
-### 6.5 
+The basic setup is now complete. However, for a more private and secure setup, I'll also provide my custom configuration, which includes: **Gluetun**, **FlareSolver**, and **WireGuard**.
 
+### 6.5 Routing qBittorrent Through a VPN (Optional Advanced Setup)
 
+In my configuration, **qBittorrent**, **Prowlarr**, and **FlareSolverr** share **Gluetun's** network stack, routing their traffic through the VPN connection.
 
+#### 6.5.1 Creating Gluetun Configuration Directory
 
+```bash
+sudo mkdir -p /opt/gluetun
+cd /opt/gluetun
+```
 
+#### 6.5.2 Configuring WireGuard
 
+For this setup, I'll be using **Mullvad VPN** as my VPN provider.
+
+> One thing worth mentioning is that **Mullvad** doesn't support port forwarding. This may affect torrenting, as some peers may not be able to establish incoming connections to qBittorrent.
+>
+> However, this has not been a major issue in my setup. After approximately 1 month of use, I haven't noticed any significant problems.
+>
+> I may switch to a VPN provider that supports port forwarding in the future and update this guide accordingly.
+
+<details>
+<summary><strong>For those who use Mullvad, here's how I generated WireGuard configuration file.</strong></summary>
+
+I performed this setup on a separate computer, since it has a graphical interface and a regular web browser, which makes the process more convenient.
+
+1. Open the [Mullvad website](https://mullvad.net/).
+2. Navigate to `Downloads` → `WireGuard configuration`.
+  ![Mullvad Account page](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0ec4d5281506586217fe2bdda937844436844a60/images/6.5.2.1%20-%20Mullvad%20-%20Generate%20WireGuard%20config.png)
+3. Select `Linux` as the OS and click `Generate Key`.
+
+  ![Mullvad WireGuard config file generator](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0ec4d5281506586217fe2bdda937844436844a60/images/6.5.2.2%20-%20Mullvad%20-%20Generate%20WireGuard%20config.png)
+
+  A WireGuard key will be generated, and additional configuration options will appear below it.
+  
+  > The private key shown in the screenshot is for demo purposes only. It's not a real production key and isn't used in an actual VPN connection.
+
+6. Select an `exit location`.
+
+   I chose a server in Romania. This was simply my personal preference based on the server location and its privacy reputation.
+
+   ![Configuring Mullvad WireGuard file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0ec4d5281506586217fe2bdda937844436844a60/images/6.5.2.3%20-%20Mullvad%20-%20Generate%20WireGuard%20config.png)
+
+8. **Configure Content Blocking.**
+
+   I enabled only the **Malware** filter but left other filters disabled. While these options can block unwanted content, they may also interfere with certain websites and services by blocking domains that some applications rely on. Since I already use [AdGuard Home](https://github.com/MikeMilenk/Adguard-Home-Deployment.git) for DNS-level ad and tracker blocking in my homelab, I decided not to enable these additional filters here.
+
+9. Once everything is configured, download the WireGuard configuration file.
+
+   We'll use this file to configure Gluetun on our Jellyfin VM.
+
+</details>
 
 
 ### 6.6 
