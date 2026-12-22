@@ -862,6 +862,8 @@ services:
     restart: unless-stopped
 ```
 
+Here **qBittorrent** uses its own network and connects directly to the internet without VPN.
+
 > **qBittorrent** is configured to use port `8080` by default.
 >
 > `6881` – port for incoming BitTorrent connections.
@@ -1083,6 +1085,22 @@ services:
 ```
 
 Save and exit.
+
+Here all **qBittorrent** network traffic routes through **Gluetun** using **WireGuard VPN**. **Gluetun** also acts as a kill switch, blocking traffic if the VPN connection drops.
+
+
+<details>
+<summary><strong>### What Changed in this qBittorrent Configuration</strong></summary>
+
+For clarity, each service is highlighted in a different color in the screenshots.
+
+In the **qBittorrent** configuration (blue), we removed its port settings and moved the `8080/tcp` port mapping to **Gluetun**. We also added `network_mode: "service:gluetun"` so **qBittorrent** uses **Gluetun's** network and routes its traffic through the VPN.
+
+We also added the Gluetun service (pink) to handle the VPN connection.
+
+![Changes in the qBittorrent docker compose file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/19632abf31f79e793a71335a6d6a90ff26d8040b/images/6.5.3.2%20-%20New%20changes%20in%20the%20qBittorrent%20docker%20compose%20file.png)
+
+</details>
 
 <details>
 <summary><strong>Documentation Sources</strong></summary>
@@ -1364,16 +1382,18 @@ If you don't want **FlareSolverr's** traffic to go through the VPN, you can depl
 
 I'll cover both deployment methods. However, the separate deployment instructions are provided as an optional section below.
 
-<details>
-<summary>Deploy FlareSolverr in a separate Docker Compose project</summary>
+### 6.6.1 Option 1: Deploy FlareSolverr in a separate Docker Compose project
 
-#### 6.6.0 Creating FlareSolverr Directory
+<details>
+<summary><strong>Show installation instructions</strong></summary>
+
+#### 6.6.1.1 Creating FlareSolverr Directory
 
 ```bash
 sudo mkdir -p /opt/flaresolverr/config
 ```
 
-#### 6.6.0.1 Creating FlareSolverr Docker Compose File
+#### 6.6.1.2 Creating FlareSolverr Docker Compose File
 
 ```bash
 cd /opt/flaresolverr
@@ -1400,7 +1420,7 @@ services:
 
 ```
 
-> Don't forget to replace ip address with yours one.
+> Don't forget to replace the IP address with your own.
 
 <details>
 <summary><strong>Source</strong></summary>
@@ -1411,13 +1431,13 @@ services:
 
 </details>
 
-#### 6.6.0.2 Starting the FlareSolverr Container
+#### 6.6.1.3 Starting the FlareSolverr Container
 
 ```bash
 cd /opt/flaresolverr && sudo docker compose up -d
 ```
 
-#### 6.6.0.3 Verify the container:
+#### 6.6.1.4 Verify the container:
 
 Check whether FlareSolverr is running:
 
@@ -1431,12 +1451,19 @@ Check the API response:
 curl http://192.168.1.229:8191/
 ```
 
-You should receive a response indicating that FlareSolverr is running.
+You should receive a response indicating that **FlareSolverr** is running.
 
 </details>
 
+### 6.6.2
 
+In my setup, **FlareSolverr** will be added as another service to the existing `/opt/qbittorrent/docker-compose.yml`, alongside **qBittorrent** and **Gluetun**.
 
+#### 6.6.2.1 1 Open the existing Docker Compose file
+
+```bash
+sudo nano /opt/qbittorrent/docker-compose.yml
+```
 
 
 
