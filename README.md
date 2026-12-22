@@ -1343,6 +1343,112 @@ The recovery script will now run automatically in the background and reconnect t
 
 </details>
 
+### 6.6 FlareSolverr Deployment
+
+**FlareSolverr** is a proxy server designed to help bypass Cloudflare protection and other anti-bot challenges that may prevent automated applications from accessing certain websites.
+
+> **FlareSolverr** DOES NOT guarantee access to every protected website. Some indexers may still be inaccessible.
+
+**Deployment options**
+
+It can be deployed in 2 ways:
+
+| Option | Description |
+|---|---|
+| **1. Separate Docker Compose project** | Create a dedicated directory, such as `/opt/flaresolverr`, and manage FlareSolverr using its own `docker-compose.yml`, just like Sonarr, Radarr, and Prowlarr. |
+| **2. Existing qBittorrent Compose project** | Add FlareSolverr as another service to `/opt/qbittorrent/docker-compose.yml`, alongside qBittorrent and Gluetun. |
+
+I chose the 2nd option because **FlareSolverr**, **qBittorrent**, and **Prowlarr** use **Gluetun's** network namespace to route their traffic through the VPN. Keeping these services in the same Compose project makes the network configuration easier to manage and keeps related containers together.
+
+If you don't want **FlareSolverr's** traffic to go through the VPN, you can deploy it in a separate Docker Compose project, just like we did with **Sonarr**, **Radarr**, and **Prowlarr**.
+
+I'll cover both deployment methods. However, the separate deployment instructions are provided as an optional section below.
+
+<details>
+<summary>Deploy FlareSolverr in a separate Docker Compose project</summary>
+
+#### 6.6.0 Creating FlareSolverr Directory
+
+```bash
+sudo mkdir -p /opt/flaresolverr/config
+```
+
+#### 6.6.0.1 Creating FlareSolverr Docker Compose File
+
+```bash
+cd /opt/flaresolverr
+sudo nano docker-compose.yml
+```
+
+In my case the following configuration looks like:
+
+```yaml
+services:
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    environment:
+      - LOG_LEVEL=info
+      - LOG_HTML=false
+      - CAPTCHA_SOLVER=none
+      - TZ=Etc/UTC
+    ports:
+      - "192.168.1.229:8191:8191"
+    volumes:
+      - /dev/shm:/dev/shm
+    restart: unless-stopped
+
+```
+
+> Don't forget to replace ip address with yours one.
+
+<details>
+<summary><strong>Source</strong></summary>
+
+[GitHub - FlareSolverr Docker Compose Guide](https://github.com/FlareSolverr/FlareSolverr/blob/master/docker-compose.yml)
+
+![FlareSolverr Docker Compose File Documentation](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/a3e1ee3d26e8e3206d0d082284fc83952005436c/images/6.6.0.1%20-%20FlareSolverr%20-%20Docker%20Compose%20file%20documentation.png)
+
+</details>
+
+#### 6.6.0.2 Starting the FlareSolverr Container
+
+```bash
+cd /opt/flaresolverr && sudo docker compose up -d
+```
+
+#### 6.6.0.3 Verify the container:
+
+Check whether FlareSolverr is running:
+
+```bash
+sudo docker ps
+```
+
+Check the API response:
+
+```bash
+curl http://192.168.1.229:8191/
+```
+
+You should receive a response indicating that FlareSolverr is running.
+
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
