@@ -1167,13 +1167,15 @@ We will now test whether the **Kill Switch** prevents **qBittorrent** from acces
 
 2. **Test internet connectivity from qBittorrent:**
 
-   ```bash
-   sudo docker exec qbittorrent wget -qO- -T 5 --no-check-certificate https://1.1.1.1/cdn-cgi/trace
-   ```
+    ```bash
+    sudo docker exec qbittorrent ping -c 3 1.1.1.1
+    ```
+    or
+    ```bash
+    sudo docker exec qbittorrent wget -T 5 -qO- https://google.com
+    ```
 
-   If the Kill Switch is working correctly, the request should fail or time out. This confirms that qBittorrent cannot access the internet without the VPN connection.
-
-   You may also notice that the qBittorrent Web UI is no longer accessible.
+    If the Kill Switch is working correctly, the request should fail or time out. This confirms that qBittorrent cannot access the internet without the VPN connection.
 
    You can verify that Gluetun has stopped by running:
 
@@ -1181,24 +1183,171 @@ We will now test whether the **Kill Switch** prevents **qBittorrent** from acces
    sudo docker ps -a
    ```
 
-   ![Turning off Gluetun](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/b24738779a3de2c656e40d1e17afaf274f09a968/images/6.5.6.1%20-%20Verifying%20Kill%20Switch.png)
+   ![Stopped Gluetun container](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/87d3f1bc74913d86f000818431585b03938ce562/images/6.5.6.1%20-%20Stop%20Gluetun%20container.png)
 
-3. **Restore the VPN connection and verify that qBittorrent can access the internet again.**
+   You may also notice that the qBittorrent Web UI is no longer accessible.
 
-   Navigate to the qBittorrent directory and start the containers:
+4. **Restore the VPN connection and verify that qBittorrent can access the internet again**
 
    ```bash
-   cd /opt/qbittorrent
-   sudo docker compose up -d
+   sudo docker start gluetun
    ```
 
    Once Gluetun is healthy, verify the connection from inside qBittorrent:
 
    ```bash
-   sudo docker exec qbittorrent wget -qO- -T 5 https://am.i.mullvad.net/ip
-   ```
+    sudo docker exec qbittorrent ping -c 3 1.1.1.1
+    ```
+    ...or check your public IP address: 
+    ```bash
+    sudo docker exec qbittorrent wget -qO- https://api.ipify.org
+    ```
 
-   If the command returns your public VPN IP address, qBittorrent is successfully accessing the internet through Gluetun, and the connection has been restored.
+    ![Started Gluetun Container](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/87d3f1bc74913d86f000818431585b03938ce562/images/6.5.6.2%20-%20Start%20Gluetun%20Container.png)
+
+    If the command returns your public VPN IP address, qBittorrent is successfully accessing the internet through Gluetun, and the connection has been restored.
+
+> P.S. If you experience internet connectivity issues in qBittorrent even after restarting Gluetun and its being up, the dependent containers may still be attached to the old network namespace. To restore connectivity, recreate the dependent containers:
+> ```bash
+> sudo docker compose up -d --force-recreate --no-deps qbittorrent prowlarr flaresolverr
+> ```
+> This reconnects the dependent containers to Gluetun's current network namespace without restarting Gluetun itself.
+>
+> Next, I'll explain the issue in more detail and show how to fix it using an automation script, so you don't have to manually recreate the dependent containers every time Gluetun restarts.
+
+<details>
+<summary><strong>5. Troubleshooting: No Internet Access After Restarting Gluetun</strong></summary>
+
+**Automatic Recovery After Gluetun Restart**
+
+Even though I restarted the Gluetun container and all containers showed a `healthy` status, internet access was still unavailable.
+
+I used the following commands to check the network namespace IDs of my containers:
+
+```bash
+sudo readlink /proc/$(sudo docker inspect -f '{{.State.Pid}}' gluetun)/ns/net
+sudo readlink /proc/$(sudo docker inspect -f '{{.State.Pid}}' qbittorrent)/ns/net
+```
+
+![Internet Access Issue](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/a018dccb4a4c1eb4798da1c3eace6c6e06e9fd26/images/6.5.6.3%20-%20Internet%20Access%20Issue.png)
+
+As we can see, the network namespace IDs are different, which indicates a problem.
+
+**The problem:**
+All dependent containers use: `network_mode: "service:gluetun"`. This means they share Gluetun's network namespace. When Gluetun restarts, Docker creates a new network namespace for it. However, the dependent containers may remain attached to the old namespace. As a result, Gluetun can be healthy and connected to the VPN while the other containers have no internet access.
+
+**The solution:**
+I created a Bash script and a **systemd** service to automate this recovery process. The script listens for Gluetun start events, waits until its health status becomes healthy, and automatically recreates qBittorrent, Prowlarr, and FlareSolverr.
+
+**1. Create the recovery script:**
+```bash
+sudo nano /usr/local/sbin/gluetun-reconnect.sh
+```
+Add the following content:
+
+```bash
+#!/bin/bash
+
+set -Eeuo pipefail
+
+COMPOSE_DIR="/opt/qbittorrent"
+
+while true; do
+    echo "Listening for Gluetun start events..."
+
+    docker events \
+        --filter type=container \
+        --filter container=gluetun \
+        --filter event=start \
+        --format '{{.Action}}' |
+    while read -r event; do
+
+        echo "Gluetun started. Waiting for healthy status..."
+
+        for attempt in {1..60}; do
+            status=$(docker inspect \
+                -f '{{.State.Health.Status}}' gluetun 2>/dev/null || true)
+
+            if [[ "$status" == "healthy" ]]; then
+                break
+            fi
+
+            sleep 2
+        done
+
+        if [[ "$status" != "healthy" ]]; then
+            echo "Gluetun did not become healthy. Skipping recreation."
+            continue
+        fi
+
+        echo "Gluetun is healthy. Recreating dependent containers..."
+
+        cd "$COMPOSE_DIR"
+
+        docker compose up -d --force-recreate --no-deps \
+            qbittorrent prowlarr flaresolverr
+
+        echo "Dependent containers recreated successfully."
+    done
+
+    echo "Docker Events disconnected. Reconnecting..."
+    sleep 2
+done
+```
+
+Make the script executable:
+
+```bash
+sudo chmod +x /usr/local/sbin/gluetun-reconnect.sh
+```
+
+**2. Create the systemd service:**
+
+```bash
+sudo nano /etc/systemd/system/gluetun-reconnect.service
+```
+Add:
+
+```bash
+[Unit]
+Description=Reconnect Docker containers after Gluetun restart
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/gluetun-reconnect.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+**3. Enable and start the service:**
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now gluetun-reconnect.service
+```
+
+**4. Check the service status:**
+
+```bash
+sudo systemctl status gluetun-reconnect.service --no-pager
+```
+
+The expected status is: `Active: active (running)`
+
+The recovery script will now run automatically in the background and reconnect the dependent containers whenever Gluetun starts.
+
+</details>
+
+
+
+
+
+
 
 ### 6.6. Integrating the Media Automation Stack
 
