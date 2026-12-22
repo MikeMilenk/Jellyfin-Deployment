@@ -1115,16 +1115,94 @@ sudo docker compose up -d
 
 > If you started the qBittorrent container in the previous step, running this command again will update its configuration based on the modified `docker-compose.yml` file. Docker Compose will recreate the container if necessary.
 
+![Verifying containers status](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/bffdd6f7bf37d514cdbe6b539b708fc47eb754f0/images/6.5.4%20-%20Verifying%20containers%20status.png)
+
 As you can see, Docker Compose has started 2 containers: **qBittorrent** and **Gluetun**. Gluetun was automatically deployed alongside qBittorrent because it is defined as a separate service in the same Docker Compose file. qBittorrent depends on Gluetun and uses its network stack to route all network traffic through the VPN connection.
 
+> In my case, the containers have already been running for about a week. The main thing you have to see is that their status is **UP**.
 
+### 6.5.5 Verifying the VPN Connection
 
+Lets check the **Gluetun** logs to verify that the VPN connection was established successfully and identify any potential errors.
 
+To avoid displaying the entire log, use `--tail 20` to show only the last 20 lines:
 
+```bash
+sudo docker logs --tail 20 gluetun
+```
 
-### 6.6 
+![Gluetun logs](﻿https://github.com/MikeMilenk/Jellyfin-Deployment/blob/665d32b2f8b06d1cfe63e15a7caf24fab87bc922/images/6.5.5.1%20-%20Gluetun%20logs.png)
 
-Let's now start integrating all these tools into a single, interconnected media automation stack.
+As we can see, WireGuard successfully established a connection to Mullvad VPN through port **51820** and was assigned the public IP address **135.136.63.121**.
+
+We can also check the external IP address from inside the Gluetun container. The returned IP should belong to the Mullvad VPN connection, not your regular home internet connection.
+
+```bash
+sudo docker exec gluetun wget -qO- https://am.i.mullvad.net/ip
+```
+
+![Gluetun external IP](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/9ec23f701b4826d04081d52a0ab09ce4db337423/images/6.5.5.2%20-%20Gluetun%20external%20IP.png)
+
+#### 6.5.6 Testing the Kill Switch
+
+A **Kill Switch** is a security feature that prevents network traffic from reaching the internet outside the VPN connection. If the VPN connection drops or becomes unavailable, the firewall blocks internet traffic to prevent the real public IP address from being exposed.
+
+In our setup, it's built into Gluetun and was enabled automatically when we added the following environment variable to the Docker Compose configuration:
+
+```yaml
+- FIREWALL=on
+```
+
+This enables Gluetun's built-in firewall, which acts as a Kill Switch by preventing traffic from bypassing the VPN tunnel.
+
+![Gluetun's Kill Switch](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/430b407b0e22d40d24a6019413dfcd3ac830ced7/images/6.5.5.3%20-%20Gluetun's%20Kill%20Switch.png)
+
+We will now test whether the **Kill Switch** prevents **qBittorrent** from accessing the internet when **Gluetun** is stopped.
+
+1. **Stop Gluetun to simulate a VPN connection interruption:**
+
+   ```bash
+   sudo docker stop gluetun
+   ```
+
+2. **Test internet connectivity from qBittorrent:**
+
+   ```bash
+   sudo docker exec qbittorrent wget -qO- -T 5 --no-check-certificate https://1.1.1.1/cdn-cgi/trace
+   ```
+
+   If the Kill Switch is working correctly, the request should fail or time out. This confirms that qBittorrent cannot access the internet without the VPN connection.
+
+   You may also notice that the qBittorrent Web UI is no longer accessible.
+
+   You can verify that Gluetun has stopped by running:
+
+   ```bash
+   sudo docker ps -a
+   ```
+
+   ![Turning off Gluetun](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/b24738779a3de2c656e40d1e17afaf274f09a968/images/6.5.6.1%20-%20Verifying%20Kill%20Switch.png)
+
+3. **Restore the VPN connection and verify that qBittorrent can access the internet again.**
+
+   Navigate to the qBittorrent directory and start the containers:
+
+   ```bash
+   cd /opt/qbittorrent
+   sudo docker compose up -d
+   ```
+
+   Once Gluetun is healthy, verify the connection from inside qBittorrent:
+
+   ```bash
+   sudo docker exec qbittorrent wget -qO- -T 5 https://am.i.mullvad.net/ip
+   ```
+
+   If the command returns your public VPN IP address, qBittorrent is successfully accessing the internet through Gluetun, and the connection has been restored.
+
+### 6.6. Integrating the Media Automation Stack
+
+Let's now bring all these tools together into a single, interconnected media automation stack.
 
 
 ---
