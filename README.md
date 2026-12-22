@@ -1308,7 +1308,7 @@ sudo nano /etc/systemd/system/gluetun-reconnect.service
 ```
 Add:
 
-```yaml
+```ini
 [Unit]
 Description=Reconnect Docker containers after Gluetun restart
 Requires=docker.service
