@@ -1090,13 +1090,14 @@ Here all **qBittorrent** network traffic routes through **Gluetun** using **Wire
 
 
 <details>
-<summary><strong>### What Changed in this qBittorrent Configuration</strong></summary>
+<summary><strong>What Changed in this qBittorrent Configuration</strong></summary>
 
 For clarity, each service is highlighted in a different color in the screenshots.
 
+We added the **Gluetun** service (pink) to handle the VPN connection.
+
 In the **qBittorrent** configuration (blue), we removed its port settings and moved the `8080/tcp` port mapping to **Gluetun**. We also added `network_mode: "service:gluetun"` so **qBittorrent** uses **Gluetun's** network and routes its traffic through the VPN.
 
-We also added the Gluetun service (pink) to handle the VPN connection.
 
 ![Changes in the qBittorrent docker compose file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/19632abf31f79e793a71335a6d6a90ff26d8040b/images/6.5.3.2%20-%20New%20changes%20in%20the%20qBittorrent%20docker%20compose%20file.png)
 
@@ -1149,7 +1150,7 @@ To avoid displaying the entire log, use `--tail 20` to show only the last 20 lin
 sudo docker logs --tail 20 gluetun
 ```
 
-![Gluetun logs](﻿https://github.com/MikeMilenk/Jellyfin-Deployment/blob/665d32b2f8b06d1cfe63e15a7caf24fab87bc922/images/6.5.5.1%20-%20Gluetun%20logs.png)
+![Gluetun logs](﻿https://github.com/MikeMilenk/Jellyfin-Deployment/blob/3c250e30c63f76be3095daef1ada16520e708252/images/6.5.5.1%20-%20Gluetun%20logs.png)
 
 As we can see, WireGuard successfully established a connection to Mullvad VPN through port **51820** and was assigned the public IP address **135.136.63.121**.
 
@@ -1373,8 +1374,8 @@ It can be deployed in 2 ways:
 
 | Option | Description |
 |---|---|
-| **1. Separate Docker Compose project** | Create a dedicated directory, such as `/opt/flaresolverr`, and manage FlareSolverr using its own `docker-compose.yml`, just like Sonarr, Radarr, and Prowlarr. |
-| **2. Existing qBittorrent Compose project** | Add FlareSolverr as another service to `/opt/qbittorrent/docker-compose.yml`, alongside qBittorrent and Gluetun. |
+| [**1. Deploy FlareSolverr in a separate Docker Compose project**](#661-option-1-deploy-flaresolverr-in-a-separate-docker-compose-project) | Create a dedicated directory, such as `/opt/flaresolverr`, and manage FlareSolverr using its own `docker-compose.yml`, just like Sonarr, Radarr, and Prowlarr. |
+| [**2. Deploy FlareSolverr in Existing qBittorrent Compose Project**](#662-option-2-deploy-flaresolverr-in-existing-qbittorrent-compose-project) | Add FlareSolverr as another service to `/opt/qbittorrent/docker-compose.yml`, alongside qBittorrent and Gluetun. |
 
 I chose the 2nd option because **FlareSolverr**, **qBittorrent**, and **Prowlarr** use **Gluetun's** network namespace to route their traffic through the VPN. Keeping these services in the same Compose project makes the network configuration easier to manage and keeps related containers together.
 
@@ -1455,7 +1456,7 @@ You should receive a response indicating that **FlareSolverr** is running.
 
 </details>
 
-### 6.6.2
+### 6.6.2 Option 2: Deploy FlareSolverr in existing qBittorrent Compose project
 
 In my setup, **FlareSolverr** will be added as another service to the existing `/opt/qbittorrent/docker-compose.yml`, alongside **qBittorrent** and **Gluetun**.
 
