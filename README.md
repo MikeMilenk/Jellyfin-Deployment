@@ -1669,10 +1669,10 @@ Let's now bring all these tools together into a single, interconnected media aut
 
 **Root Folder** tells **Sonarr** where to organize and store TV shows after they have been downloaded.
 
-* Open `Settings` → `Media Management`.
-* Scroll down to the `Root Folders` section.
-* Click `Add Root Folder`.
-* Select your root folder directory.
+* Open `Settings` → `Media Management`
+* Scroll down to the `Root Folders` section
+* Click `Add Root Folder`
+* Select your root folder directory
 
 ![Add Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/62529b7214fa9e4cdb569c8b92de047738939a66/images/7.1.1.1%20-%20Sonarr%20-%20add%20root%20folder.png)
 
@@ -1692,9 +1692,72 @@ The reason is that our Docker Compose configuration maps `/mnt/jellyfin` on the 
 
 #### 7.1.2 Add Download Client
 
+A **Download Client** is an application responsible for downloading files from the internet.
 
+In our setup, **qBittorrent** is the **Download Client**. **Sonarr** manages what to download, while **qBittorrent** handles the actual downloading. Without a **Download Client**, **Sonarr** can search for episodes but cannot download them automatically.
 
+* Open `Settings` → `Download Clients`
+* Click **`+`**
+* Select `qBittorrent`
 
+![1. Sonarr - add download client (QBittorrent)](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/c3dfc2556afce4eba401452f396c490bc86bb57c/images/7.1.2.1%20-%20Sonarr%20-%20add%20download%20client%20(QBittorrent).png)
+
+![1. Sonarr - add download client (QBittorrent)](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/c3dfc2556afce4eba401452f396c490bc86bb57c/images/7.1.2.2%20-%20Sonarr%20-%20add%20download%20client%20(QBittorrent).png)
+
+Configure the following settings:
+
+| Field | Value |
+|---|---|
+| Name | `qBittorrent` |
+| Host | `192.168.1.229` (Your Jellyfin VM's LAN IP) |
+| Port | `8080` |
+| Use SSL | `Disabled` |
+| URL Base | Leave Empty |
+| API Keys | Leave Empty |
+| Username | Your qBittorrent Web UI username |
+| Password | Your qBittorrent Web UI password |
+| Category | `tv-sonarr` |
+| Post-Import Category | Leave empty |
+
+Leave all other settings at their default values.
+
+**Note:** Use the VM's LAN IP address and port `8080`, which is exposed through **Gluetun**. DO NOT use `localhost`, as **Sonarr** runs in a separate container.
+
+Click **Test** to verify the connection. If successful, click **Save**.
+
+The `tv-sonarr` category allows **Sonarr** to identify and manage its own downloads in qBittorrent.
+
+#### 7.1.3 Connect Sonarr to Prowlarr
+
+We connect **Prowlarr** to **Sonarr** so that **Sonarr** automatically gets its indexers from **Prowlarr**.
+
+**In Sonarr Web UI:**
+* Open `Settings` → `General`
+* Scroll down to the `Security` section
+* Find and copy `API Key`
+
+![Sonarr's API key location](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f9bf575547951d927223532c72d2553e24ff0028/images/7.1.3.1%20-%20Sonarr%20-%20Finding%20API.png)
+
+**In Prowlarr Web UI:**
+* Open `Settings` → `Apps`
+* Click **`+`**
+* Select `Sonarr`
+
+![Prowlarr - add Sonarr app](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f9bf575547951d927223532c72d2553e24ff0028/images/7.1.3.2%20-%20Prowlarr%20-%20add%20app%20(Sonarr).png)
+
+| Field | Value |
+|---|---|
+| Name | `Sonarr` |
+| Sync Level | `Full Sync` |
+| Prowlarr Server | Leave default |
+| Sonarr Server | `http://192.168.1.229:8989` (Jellyfin VM's LAN IP and Sonarr's port) |
+| API Key | _Paste the API Key copied from Sonarr_ |
+
+Leave all other settings at their default values.
+
+Click **Test** to check the connection. If successful, click **Save**.
+
+![Prowlarr - add Sonarr's API and IP](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f9bf575547951d927223532c72d2553e24ff0028/images/7.1.3.3%20-%20Prowlarr%20-%20add%20app%20(Sonarr).png)
 
 
 
