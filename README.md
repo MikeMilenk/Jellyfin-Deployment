@@ -1572,7 +1572,7 @@ sudo docker ps
 sudo mkdir -p /opt/prowlarr/config
 ```
 
-#### 6.7.2 Set directory ownership
+Set directory ownership:
 
 ```bash
 sudo chown 1000:1000 /opt/prowlarr/config
@@ -1585,7 +1585,7 @@ On the screenshot below, you can see where these settings will be added.
 
 ![Prowlarr Service in qBittorrent Docker Compose File](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/af32c1aef72df84807cc78bcc7429ab3ef1e4699/images/6.7.2%20-%20Prowlarr%20Service%20in%20qBittorrent%20Docker%20Compose%20File.png)
 
-#### 6.7.3 Adding Prowlarr to qBittorrent Docker Compose
+#### 6.7.2 Adding Prowlarr to qBittorrent Docker Compose
 
 Open the existing Docker Compose file:
 
@@ -1629,7 +1629,7 @@ sudo docker compose -f /opt/qbittorrent/docker-compose.yml config
 
 This command validates the YAML file and displays the resulting Docker Compose configuration. If no configuration errors are reported, the configuration is valid.
 
-#### 6.7.4 Start the Prowlarr container
+#### 6.7.3 Start the Prowlarr container
 
 ```bash
 cd /opt/qbittorrent
@@ -1648,7 +1648,7 @@ sudo docker ps
 
 You should see the **Prowlarr** container running with an `Up` status, along with the other containers.
 
-#### 6.7.5 Accessing the Prowlarr Web Interface
+#### 6.7.4 Accessing the Prowlarr Web Interface
 
 We know that **Prowlarr** uses port **`9696`** by default.
 
@@ -1659,61 +1659,26 @@ The initial authentication setup when accessing the **Prowlarr** Web UI is ident
 
 ![Prowlarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1747f775fb0a5cd341a4f9c87ed5df5be6048c8/images/6.3.4%20-%20Prowlarr%20Auth%20Setup.png)
 
+## 7. Integrating the Media Automation Stack
 
+Let's now bring all these tools together into a single, interconnected media automation stack via Web UI and API.
 
+### 7.1 Sonarr Configuration
 
+#### 7.1.1 Add Root Folder
 
-
-
-
-
-
-
-
-
-### 6.8 Integrating the Media Automation Stack
-
-Let's now bring all these tools together into a single, interconnected media automation stack.
-
-
----
-
----
-
----
-
-
-
-You can check whether all your containers are running at any time by using:
-
-```bash
-sudo docker ps
-```
-
-All containers should show a status of `Up`.
-
-
----
-
----
-
----
-
-
-####  Configuring Sonarr Root Folder
-
-**Root Folder** tells Sonarr where to organize and store TV shows after they have been downloaded.
+**Root Folder** tells **Sonarr** where to organize and store TV shows after they have been downloaded.
 
 * Open `Settings` → `Media Management`.
 * Scroll down to the `Root Folders` section.
 * Click `Add Root Folder`.
 * Select your root folder directory.
 
-![Add Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/b1ed2cd5f24a87b0d85127e3941adec8ad2b87cf/images/Sonarr%20-%20add%20root%20folder%201.png)
+![Add Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/62529b7214fa9e4cdb569c8b92de047738939a66/images/7.1.1.1%20-%20Sonarr%20-%20add%20root%20folder.png)
 
 In our setup, the Root Folder Directory is `/data/media/tv`.
 
-![My Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/510eeea5f46a8bcc473db6f42772e49696df0879/images/Sonarr%20-%20add%20root%20folder%202.png)
+![My Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/62529b7214fa9e4cdb569c8b92de047738939a66/images/7.1.1.2%20-%20Sonarr%20-%20add%20root%20folder.png)
 
 <details>
 <summary><strong>Why use <code>/data</code> instead of <code>/mnt/jellyfin</code>?</strong></summary>
@@ -1724,6 +1689,18 @@ The reason is that our Docker Compose configuration maps `/mnt/jellyfin` on the 
 
 ![Sonarr Docker Volume Mapping](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1ae55f6526f95463209410906688e15dc39d1e3c/images/6.1.5.1%20-%20Sonarr%20-%20Docker%20Volume%20Mapping.png)
 </details>
+
+#### 7.1.2 Add Download Client
+
+
+
+
+
+
+
+
+
+
 
 ### Configuring Radarr Root Folder
 
