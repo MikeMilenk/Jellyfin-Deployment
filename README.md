@@ -1510,7 +1510,7 @@ flaresolverr:
     restart: unless-stopped
 ```
 
-![New changes in the qBittorrent docker compose file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/51a8c07e1333da85d8554d4bcd112c8dd39d9ebb/images/6.6.2.1%20-%20New%20%D0%A1hanges%20in%20the%20qBittorrent%20docker%20compose%20file.png)
+![More changes in the qBittorrent docker compose file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/b3612e3be635216875259a3ee59c2bac598f6614/images/6.6.2.1%20-%20More%20%D0%A1hanges%20in%20the%20qBittorrent%20docker%20compose%20file.png)
 
 **Gluetun changes:**
 
