@@ -846,7 +846,7 @@ The initial authentication setup when accessing the **Prowlarr** Web UI is ident
 
 ![Prowlarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1747f775fb0a5cd341a4f9c87ed5df5be6048c8/images/6.3.4%20-%20Prowlarr%20Auth%20Setup.png)
 
-<details>
+</details>
 
 ### 6.4 qBittorrent Deployment
 
