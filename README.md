@@ -1510,7 +1510,15 @@ flaresolverr:
     restart: unless-stopped
 ```
 
-![New changes in the qBittorrent docker compose file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1995dd1c0c0b3e08d416b6b08c86858119d9952c/images/6.6.2.1%20-%20New%20changes%20in%20the%20qBittorrent%20docker%20compose%20file.png)
+![New changes in the qBittorrent docker compose file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/51a8c07e1333da85d8554d4bcd112c8dd39d9ebb/images/6.6.2.1%20-%20New%20%D0%A1hanges%20in%20the%20qBittorrent%20docker%20compose%20file.png)
+
+**Gluetun changes:**
+
+- Add `FIREWALL_OUTBOUND_SUBNETS=<your Jellyfin VM IP>/32` to the `environment` section to allow containers using **Gluetun's** network to access the Jellyfin VM over the local network.
+- Add port `9696` to `FIREWALL_INPUT_PORTS`, alongside the existing `8080`, to allow access to the **Prowlarr** Web UI through **Gluetun**.
+- Add `9696:9696/tcp` to the `ports` section to publish the **Prowlarr** Web UI port.
+
+As you can see, the only changes to the existing Docker configuration are the **Gluetun** adjustments listed above and the addition of the **FlareSolverr** service. The existing **qBittorrent** configuration remains unchanged.
 
 Validate the Docker Compose configuration:
 
@@ -1518,7 +1526,7 @@ Validate the Docker Compose configuration:
 sudo docker compose -f /opt/qbittorrent/docker-compose.yml config
 ```
 
-It will show your config output. Make sure there are no configuration errors.
+This will display your configuration output. Make sure there are no configuration errors.
 
 #### 6.6.2.2 Starting FlareSolverr
 
