@@ -1423,7 +1423,7 @@ I'll cover both deployment methods. However, the separate deployment instruction
 ### 6.6.1 Option 1: Deploy FlareSolverr in a separate Docker Compose project
 
 <details>
-<summary><strong>Show installation instructions</strong></summary>
+<summary><strong>Show FlareSolverr installation instructions</strong></summary>
 
 #### 6.6.1.1 Creating FlareSolverr Directory
 
