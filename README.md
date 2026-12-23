@@ -1458,21 +1458,66 @@ You should receive a response indicating that **FlareSolverr** is running.
 
 ### 6.6.2 Option 2: Deploy FlareSolverr in existing qBittorrent Compose project
 
-In my setup, **FlareSolverr** will be added as another service to the existing `/opt/qbittorrent/docker-compose.yml`, alongside **qBittorrent** and **Gluetun**.
+In my setup, **FlareSolverr** will be added as another service to the existing `/opt/qbittorrent/docker-compose.yml`, alongside **qBittorrent**, **Gluetun** and .
 
-#### 6.6.2.1 1 Open the existing Docker Compose file
+#### 6.6.2.1 Open the existing Docker Compose file
 
 ```bash
 sudo nano /opt/qbittorrent/docker-compose.yml
 ```
 
+Add **FlareSolverr** service under services:
 
+```yaml
+flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
 
+    network_mode: "service:gluetun"
 
+    depends_on:
+      gluetun:
+        condition: service_healthy
+        restart: true
 
+    environment:
+      - LOG_LEVEL=info
+      - TZ=America/Regina
 
+    tmpfs:
+      - /tmp:size=256M,mode=1777
 
+    restart: unless-stopped
+```
 
+![New changes in the qBittorrent docker compose file](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1995dd1c0c0b3e08d416b6b08c86858119d9952c/images/6.6.2.1%20-%20New%20changes%20in%20the%20qBittorrent%20docker%20compose%20file.png)
+
+Validate the Docker Compose configuration:
+
+```bash
+sudo docker compose -f /opt/qbittorrent/docker-compose.yml config
+```
+
+It will show your config output. Make sure there are no configuration errors.
+
+#### 6.6.2.2 Starting FlareSolverr
+
+Start **FlareSolverr** from the existing Compose project:
+
+```bash
+cd /opt/qbittorrent
+sudo docker compose up -d flaresolverr
+```
+
+Check that **FlareSolverr** is running:
+
+```bash
+sudo docker ps
+```
+
+![FlareSolverr Docker is Running](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/8280fd051f80b56b24b1066c6d391457b8c5ec93/images/6.6.2.2%20-%20FlareSolverr%20Docker%20is%20Running.png)
+
+**FlareSolverr** should now be running alongside Gluetun and qBittorrent, with its network traffic routed through the VPN.
 
 
 
