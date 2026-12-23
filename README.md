@@ -12,8 +12,6 @@ As I add more tools and expand my media server setup, I will continue updating t
 
 ## Table of Contents
 
-## Table of Contents
-
 - [**1. Creating new VM in Proxmox**](#1-creating-new-vm-in-proxmox)
 - [**2. Installing Ubuntu Server**](#2-installing-ubuntu-server)
   - [2.1 Network Configuration](#21-network-configuration)
@@ -48,7 +46,7 @@ As I add more tools and expand my media server setup, I will continue updating t
     - [6.2.2 Creating Radarr Docker Compose File](#622-creating-radarr-docker-compose-file)
     - [6.2.3 Starting the Radarr Container](#623-starting-the-radarr-container)
     - [6.2.4 Accessing the Radarr Web Interface](#624-accessing-the-radarr-web-interface)
-  - [6.3 Prowlarr Deployment](#63-prowlarr-deployment)
+  - [6.3 Prowlarr Deployment (Basic Setup)](#63-prowlarr-deployment-basic-setup)
     - [6.3.1 Creating Prowlarr Configuration Directory](#631-creating-prowlarr-configuration-directory)
     - [6.3.2 Creating Prowlarr Docker Compose File](#632-creating-prowlarr-docker-compose-file)
     - [6.3.3 Starting the Prowlarr Container](#633-starting-the-prowlarr-container)
@@ -761,9 +759,22 @@ After completing the authentication setup, the Radarr Web UI should open.
 
 ![Radarr Web UI](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/348de08061011c04b82b248c2fe37f46aea9b285/images/6.2.4.2%20-%20Radarr%20Welcome%20page.jpg)
 
-### 6.3 Prowlarr Deployment
+### 6.3 Prowlarr Deployment (Basic Setup)
 
 **Prowlarr** manages indexers (torrent trackers and other sources) and connects them to **Sonarr** and **Radarr**. Instead of configuring indexers separately in each application, we manage them centrally through **Prowlarr**.
+
+**Prowlarr** can be deployed in 2 ways:
+
+| Deployment Method | Description |
+|---|---|
+| [**1. Deploy Prowlarr in a separate Docker Compose project**](#631-creating-prowlarr-configuration-directory)| Create a dedicated directory, such as `/opt/prowlarr`, and manage it using its own `docker-compose.yml`, just like Sonarr and Radarr. **Prowlarr** runs in its own container without routing its traffic through a VPN. |
+| [**2. Deploy Prowlarr in existing qBittorrent Compose Project**](#67-prowlarr-deployment-vpn-routed-setup) | Add **Prowlarr** as another service to `/opt/qbittorrent/docker-compose.yml`. **Prowlarr** runs alongside **qBittorrent** and routes its network traffic through the VPN. |
+
+> **IMPORTANT NOTE:** This section describes **Option 1** – the standalone **Prowlarr** deployment, which runs in its own Docker container without a VPN.
+>
+> If you plan to route your entire media automation stack through a VPN (which is highly recommended), you can skip this section.
+>
+> I chose **Option 2** and will deploy **Prowlarr** inside the existing **qBittorrent Docker Compose** project later in this guide. First, we need to configure the VPN and connect qBittorrent to it. We will do this in the next section. Once everything is set up, we can then add **Prowlarr** and route its traffic through the same VPN.
 
 #### 6.3.1 Creating Prowlarr Configuration Directory
 
@@ -1547,6 +1558,91 @@ sudo docker ps
 
 **FlareSolverr** should now be running alongside Gluetun and qBittorrent, with its network traffic routed through the VPN.
 
+### 6.7 Prowlarr Deployment (VPN-Routed Setup)
+
+#### 6.7.1 Create the configuration directory
+
+```bash
+sudo mkdir -p /opt/prowlarr/config
+```
+
+#### 6.7.2 Set directory ownership
+
+```bash
+sudo chown 1000:1000 /opt/prowlarr/config
+```
+This command changes the directory owner to user `1000` and group `1000`, allowing the **Prowlarr** container to access, modify, and save its configuration files.
+
+These IDs (`1000`) match the `PUID` and `PGID` settings that we'll add to the **Prowlarr service** in the Docker Compose file.
+
+On the screenshot below, you can see where these settings will be added.
+
+![Prowlarr Service in qBittorrent Docker Compose File](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/af32c1aef72df84807cc78bcc7429ab3ef1e4699/images/6.7.2%20-%20Prowlarr%20Service%20in%20qBittorrent%20Docker%20Compose%20File.png)
+
+#### 6.7.3 Adding Prowlarr to qBittorrent Docker Compose
+
+Open the existing Docker Compose file:
+
+```bash
+sudo nano /opt/qbittorrent/docker-compose.yml
+````
+
+Add the following service:
+
+```yaml
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+
+    network_mode: "service:gluetun"
+
+    depends_on:
+      gluetun:
+        condition: service_healthy
+
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+
+    volumes:
+      - /opt/prowlarr/config:/config
+
+    restart: unless-stopped
+```
+
+![Added Prowlarr service to existing qBittorrent Docker Compose File](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/d9d53a6fe5e9f9589c0b58aa6c6c97de428f96d3/images/6.7.3%20-%20New%20changes%20in%20the%20qBittorrent%20docker%20compose%20file.png)
+
+> As you can see, only **Gluetun** has a `ports` section because **Prowlarr** shares its network namespace. Therefore, there is no need to specify `ports` under **Prowlarr**.
+
+Save the file and validate the configuration:
+
+```bash
+sudo docker compose -f /opt/qbittorrent/docker-compose.yml config
+```
+
+This command validates the YAML file and displays the resulting Docker Compose configuration. If no configuration errors are reported, the configuration is valid.
+
+#### 6.7.4 Start the Prowlarr container
+
+```bash
+cd /opt/qbittorrent
+sudo docker compose up -d prowlarr
+```
+
+This command will start **Prowlarr** as part of the existing Compose project. **Gluetun** should already be running and have a `healthy` status.
+
+Check the container status:
+
+```bash
+sudo docker ps
+```
+
+![Prowlarr Container Status](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/77499a18428b20f23751fdba992059241d8d57a6/images/6.7.4%20-%20Prowlarr%20Container%20Status.png)
+
+You should see the **Prowlarr** container running with an `Up` status, along with the other containers.
+
+### 6.7.5 Accessing the Prowlarr Web Interface
 
 
 
@@ -1556,7 +1652,11 @@ sudo docker ps
 
 
 
-### 6.7 Integrating the Media Automation Stack
+
+
+
+
+### 6.8 Integrating the Media Automation Stack
 
 Let's now bring all these tools together into a single, interconnected media automation stack.
 
