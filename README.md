@@ -12,6 +12,8 @@ As I add more tools and expand my media server setup, I will continue updating t
 
 ## Table of Contents
 
+## Table of Contents
+
 - [**1. Creating new VM in Proxmox**](#1-creating-new-vm-in-proxmox)
 - [**2. Installing Ubuntu Server**](#2-installing-ubuntu-server)
   - [2.1 Network Configuration](#21-network-configuration)
@@ -19,7 +21,7 @@ As I add more tools and expand my media server setup, I will continue updating t
 - [**3. Attach and Configure the Media HDD**](#3-attach-and-configure-the-media-hdd)
   - [3.1 Prepare the HDD on the Proxmox Host](#31-prepare-the-hdd-on-the-proxmox-host)
   - [3.2 Attach a Disk Partition to the VM](#32-attach-a-disk-partition-to-the-vm)
-  - [3.3 Create a new Mount Point](#33-create-a-new-mount-point)
+  - [3.3 Create a New Mount Point](#33-create-a-new-mount-point)
   - [3.4 Configure Automatic Mounting](#34-configure-automatic-mounting)
   - [3.5 Configure VM Automatic Startup in Proxmox](#35-configure-vm-automatic-startup-in-proxmox)
 - [**4. Jellyfin Installation**](#4-jellyfin-installation)
@@ -54,10 +56,26 @@ As I add more tools and expand my media server setup, I will continue updating t
   - [6.4 qBittorrent Deployment](#64-qbittorrent-deployment)
     - [6.4.1 Creating qBittorrent Configuration Directory](#641-creating-qbittorrent-configuration-directory)
     - [6.4.2 Creating qBittorrent Docker Compose File](#642-creating-qbittorrent-docker-compose-file)
+    - [6.4.3 Starting the qBittorrent Container](#643-starting-the-qbittorrent-container)
+    - [6.4.4 Accessing the qBittorrent Web Interface](#644-accessing-the-qbittorrent-web-interface)
+    - [6.4.5 Configuring New Credentials and Download Paths](#645-configuring-new-credentials-and-download-paths)
+  - [6.5 Routing qBittorrent Through a VPN](#65-routing-qbittorrent-through-a-vpn-optional-advanced-setup)
+    - [6.5.1 Creating Gluetun Configuration Directory](#651-creating-gluetun-configuration-directory)
+    - [6.5.2 Configuring WireGuard](#652-configuring-wireguard)
+    - [6.5.3 Updating the Docker Compose File](#653-updating-the-docker-compose-file)
+    - [6.5.4 Starting Updated qBittorrent Container](#654-starting-updated-qbittorrent-container)
+    - [6.5.5 Verifying the VPN Connection](#655-verifying-the-vpn-connection)
+    - [6.5.6 Testing the Kill Switch](#656-testing-the-kill-switch)
+    - [6.5.7 Troubleshooting: No Internet After Restarting Gluetun](#657-troubleshooting-no-internet-access-after-restarting-gluetun)
+  - [6.6 FlareSolverr Deployment](#66-flaresolverr-deployment)
+    - [6.6.1 Option 1: Separate Compose Project](#661-option-1-deploy-flaresolverr-in-a-separate-docker-compose-project)
+    - [6.6.2 Option 2: Existing qBittorrent Compose Project](#662-option-2-deploy-flaresolverr-in-existing-qbittorrent-compose-project)
 
 
-- [Configuring Sonarr Root Folder](#configuring-sonarr-root-folder)
-- [Configuring Radarr Root Folder](#configuring-radarr-root-folder)
+
+  - [6.7 Integrating the Media Automation Stack](#67-integrating-the-media-automation-stack)
+    - [6.7.1 Configuring Sonarr Root Folder](#671-configuring-sonarr-root-folder)
+    - [6.7.2 Configuring Radarr Root Folder](#672-configuring-radarr-root-folder)
 
 ## 1. Creating new VM in Proxmox
 
@@ -246,7 +264,7 @@ In my actual deployment, the media disk appeared inside Ubuntu as `/dev/sdb`.
 
 > **Important:** `/dev/sdb` is the device name observed inside my VM. Always check your own output before running disk commands. In my setup, the Ubuntu system disk appeared as `/dev/sda`, while the attached media disk appeared as `/dev/sdb`. Your device names may be different.
 
-## 3.3 Create a new Mount Point
+### 3.3 Create a new Mount Point
 
 Create a directory that will be used as the mount point:
 
@@ -308,7 +326,7 @@ If the command shows the media disk mounted at `/mnt/jellyfin`, the configuratio
 
 ![Verifying disk mount](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/21b12e65a4958d23d6ca69b786140618e284a522/images/3.4.3%20-%20Verifying%20disk%20mount.png)
 
-## 3.5 Configure VM Automatic Startup in Proxmox
+### 3.5 Configure VM Automatic Startup in Proxmox
 
 Finally, make sure the Jellyfin VM starts automatically whenever the Proxmox host reboots.
 
@@ -1234,8 +1252,8 @@ We will now test whether the **Kill Switch** prevents **qBittorrent** from acces
 >
 > Next, I'll explain the issue in more detail and show how to fix it using an automation script, so you don't have to manually recreate the dependent containers every time Gluetun restarts.
 
-<details>
-<summary><strong>5. Troubleshooting: No Internet Access After Restarting Gluetun</strong></summary>
+#### 6.5.7 Troubleshooting: No Internet Access After Restarting Gluetun <details>
+<summary><strong>Troubleshooting: No Internet Access After Restarting Gluetun</strong></summary>
 
 **Automatic Recovery After Gluetun Restart**
 
@@ -1528,7 +1546,7 @@ sudo docker ps
 
 
 
-### 6.6. Integrating the Media Automation Stack
+### 6.7 Integrating the Media Automation Stack
 
 Let's now bring all these tools together into a single, interconnected media automation stack.
 
