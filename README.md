@@ -778,6 +778,9 @@ After completing the authentication setup, the Radarr Web UI should open.
 
 #### 6.3.1 Creating Prowlarr Configuration Directory
 
+<details>
+<summary><strong>Show Prowlarr installation instructions</strong></summary>
+  
 ```bash
 sudo mkdir -p /opt/prowlarr/config
 ```
@@ -824,7 +827,8 @@ services:
 Again, make sure you are in the `/opt/prowlarr` directory. If not, navigate there first.
 
 ```bash
-cd /opt/prowlarr && sudo docker compose up -d
+cd /opt/prowlarr
+sudo docker compose up -d
 ```
 
 ![Start Prowlarr Docker Container](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/66e7c4959057c172c138f8f2560fdd483e0d17b2/images/6.3.3%20-%20Start%20Prowlarr%20Docker%20Container.png)
@@ -841,6 +845,8 @@ My Prowlarr is accessible at `http://192.168.1.229:9696`
 The initial authentication setup when accessing the **Prowlarr** Web UI is identical to the previous tools.
 
 ![Prowlarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1747f775fb0a5cd341a4f9c87ed5df5be6048c8/images/6.3.4%20-%20Prowlarr%20Auth%20Setup.png)
+
+<details>
 
 ### 6.4 qBittorrent Deployment
 
@@ -1642,7 +1648,16 @@ sudo docker ps
 
 You should see the **Prowlarr** container running with an `Up` status, along with the other containers.
 
-### 6.7.5 Accessing the Prowlarr Web Interface
+#### 6.7.5 Accessing the Prowlarr Web Interface
+
+We know that **Prowlarr** uses port **`9696`** by default.
+
+Go to `http://{your_ip_here}:9696`
+My **Prowlarr** is accessible at `http://192.168.1.229:9696`
+
+The initial authentication setup when accessing the **Prowlarr** Web UI is identical to the **Radarr** or **Sonarr** tools.
+
+![Prowlarr Authentication Setup](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f1747f775fb0a5cd341a4f9c87ed5df5be6048c8/images/6.3.4%20-%20Prowlarr%20Auth%20Setup.png)
 
 
 
