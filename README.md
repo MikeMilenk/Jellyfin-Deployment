@@ -1252,8 +1252,10 @@ We will now test whether the **Kill Switch** prevents **qBittorrent** from acces
 >
 > Next, I'll explain the issue in more detail and show how to fix it using an automation script, so you don't have to manually recreate the dependent containers every time Gluetun restarts.
 
-#### 6.5.7 Troubleshooting: No Internet Access After Restarting Gluetun <details>
-<summary><strong>Troubleshooting: No Internet Access After Restarting Gluetun</strong></summary>
+#### 6.5.7 Troubleshooting: No Internet Access After Restarting Gluetun
+
+<details>
+<summary><strong>Show Troubleshooting Steps</strong></summary>
 
 **Automatic Recovery After Gluetun Restart**
 
