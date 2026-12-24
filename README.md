@@ -1870,9 +1870,7 @@ Both **Sonarr** and **Radarr** have already been successfully synced with **Prow
 * Open **Prowlarr Web UI**: `http://<your_prowlarr_ip>:9696` (`http://192.168.1.229:9696` in my case)
 * Navigate to `Indexers` → `Add New Indexer`
 * Browse the available indexers and select the ones you want to use.
-
 ![Add indexers to Prowlarr](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/935112b316d381f333d54d0557b9f4930e8e5693/images/7.3.1.1%20-%20Prowlarr%20-%20Add%20indexers.png)
-
 ![Prowlarr Indexers](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/935112b316d381f333d54d0557b9f4930e8e5693/images/7.3.1.2%20-%20Prowlarr%20-%20Add%20indexers.png)
 
   As you might have noticed, indexers tagged in 3 privacy levels:
@@ -1888,7 +1886,6 @@ Both **Sonarr** and **Radarr** have already been successfully synced with **Prow
     - Select the website from the **Base URL** dropdown (usually there is only one option).
     - Click **Test**. If a green checkmark appears, the indexer is working. Click **Save**.
     - If the test fails, the error reason will appear in a red box at the top. In that case, it is usually easier to try another indexer.
-
     ![Add public indexers](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/07d1c5b9e00458e04a565d0a5fc9f7bbee7de10f/images/7.3.1.3%20-%20Prowlarr%20-%20Add%20public%20indexers.png)
 
   **Semi-Private Indexers**
@@ -1902,14 +1899,14 @@ Both **Sonarr** and **Radarr** have already been successfully synced with **Prow
   <details>
   <summary><strong>How to Get Cookies</strong></summary>
 
-  1. Open the indexer website and **log in** to your account first
-  2. Ppen Developer Tools (press `F12`)
-  3. Go to the `Network` tab
-  4. Click on the `Doc` (Chrome) or `HTML` (Firefox) button.
-  5. Refresh the page to see new entries and click the 1st one.
-  6. Select the `Headers` on the right panel and expand `Request Headers` tab.
-  7. Find the `cookie` tab and copy all the cookie names and values after `cookie:`
-  8. Paste these values while configuring Indexer.
+  - Open the indexer website and **log in** to your account first
+  - Open Developer Tools (press `F12`)
+  - Go to the `Network` tab
+  - Click on the `Doc` (Chrome) or `HTML` (Firefox) button.
+  - Refresh the page to see new entries and click the 1st one.
+  - Select the `Headers` on the right panel and expand `Request Headers` tab.
+  - Find the `cookie` tab and copy all the cookie names and values after `cookie:`
+  - Paste these values while configuring Indexer.
 
   ![Find Indexer Cookies](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/5d2e5fe791d6c8ab6547a4c1dc012b4cfcb011c5/images/7.3.1.6%20-%20Find%20Indexer%20Cookies.png)
 
@@ -1928,5 +1925,5 @@ Connecting **FlareSolverr** to **Prowlarr** helps bypass Cloudflare protection (
 Open **Prowlarr Web UI**: http://<your_prowlarr_ip>:9696
 
 * Open `Settings` → `Indexers` → `Indexer Proxies`
-* * Click **`+`**
+* Click **`+`**
 * Select `FlareSolverr`
