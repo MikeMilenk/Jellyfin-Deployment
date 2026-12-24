@@ -1876,7 +1876,7 @@ Both **Sonarr** and **Radarr** have already been successfully synced with **Prow
 
 ![Prowlarr - Added apps (Radarr and Sonarr)](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/a2df3280c86894303a317773cdea89b3e7fc8269/images/7.2.3.4%20-%20Prowlarr%20-%20Added%20apps%20(Radarr%20and%20Sonarr).png)
 
-### 7.3 Prowlarr Cofiguration
+### 7.3 Prowlarr Configuration
 
 #### 7.3.1 Add Indexers
 
