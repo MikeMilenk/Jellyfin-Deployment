@@ -1678,7 +1678,7 @@ Let's now bring all these tools together into a single, interconnected media aut
 
 In our setup, the Root Folder Directory is `/data/media/tv`.
 
-![My Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/62529b7214fa9e4cdb569c8b92de047738939a66/images/7.1.1.2%20-%20Sonarr%20-%20add%20root%20folder.png)
+![Added Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/62529b7214fa9e4cdb569c8b92de047738939a66/images/7.1.1.2%20-%20Sonarr%20-%20add%20root%20folder.png)
 
 <details>
 <summary><strong>Why use <code>/data</code> instead of <code>/mnt/jellyfin</code>?</strong></summary>
@@ -1700,9 +1700,9 @@ In our setup, **qBittorrent** is the **Download Client**. **Sonarr** manages wha
 * Click **`+`**
 * Select `qBittorrent`
 
-![1. Sonarr - add download client (QBittorrent)](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/c3dfc2556afce4eba401452f396c490bc86bb57c/images/7.1.2.1%20-%20Sonarr%20-%20add%20download%20client%20(QBittorrent).png)
+![Sonarr - add download client (QBittorrent)](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/c3dfc2556afce4eba401452f396c490bc86bb57c/images/7.1.2.1%20-%20Sonarr%20-%20add%20download%20client%20(QBittorrent).png)
 
-![1. Sonarr - add download client (QBittorrent)](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/c3dfc2556afce4eba401452f396c490bc86bb57c/images/7.1.2.2%20-%20Sonarr%20-%20add%20download%20client%20(QBittorrent).png)
+![Sonarr - added download client (QBittorrent)](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/c3dfc2556afce4eba401452f396c490bc86bb57c/images/7.1.2.2%20-%20Sonarr%20-%20add%20download%20client%20(QBittorrent).png)
 
 Configure the following settings:
 
@@ -1765,23 +1765,90 @@ Click **Test** to check the connection. If successful, click **Save**.
 
 ![Prowlarr - add Sonarr's API and IP](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f9bf575547951d927223532c72d2553e24ff0028/images/7.1.3.3%20-%20Prowlarr%20-%20add%20app%20(Sonarr).png)
 
+### 7.2 Radarr Configuration
 
+**Radarr** is a movie management tool that automatically searches for, downloads, and organizes movies in your media library.
 
+**Radarr** configuration is almost identical to what we did earlier with **Sonarr**. Simply repeat the same steps in the Radarr Web UI. The process is the same, so I won't go into too much detail here.
 
+#### 7.2.1 Add Root Folder
 
+**Root Folder** tells **Radarr** where to organize and store movies after they have been downloaded.
 
+* Open `Settings` → `Media Management`
+* Scroll down to the `Root Folders` section
+* Click `Add Root Folder`
+* Select your root folder directory
 
-### Configuring Radarr Root Folder
+![Add Radarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/a06e619e7897b55af38c98fa52649b68a003ad71/images/7.2.1.1%20-%20Radarr%20-%20add%20root%20folder.png)
 
-The overall setup process for Radarr is identical to Sonarr. Navigate to `Settings` → `Media Management` → `Root Folders`.
+In my setup, the Root Folder Directory is `/data/media/movies`.
 
-![Add Sonarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1643140cc989818501f96e706099db5bfa5d9f02/images/Radarr%20-%20add%20root%20folder%201.png)
+![Added Radarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/e9be13fc2d32e62568e4b53f05f4ff69e71762e6/images/7.2.1.2%20-%20Radarr%20-%20add%20root%20folder.png)
 
-Click `Add Root Folder` and select:
+#### 7.2.2 Add Download Client
 
-```bash
-/data/media/movies
-```
+Just like in **Sonarr**, **qBittorrent** is also configured as the **Download Client** in **Radarr**.
 
-![My Radarr Root Folder](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1643140cc989818501f96e706099db5bfa5d9f02/images/Radarr%20-%20add%20root%20folder%202.png)
+* Open `Settings` → `Download Clients`
+* Click **`+`**
+* Select `qBittorrent`
 
+![Radarr - add download client (QBittorrent)](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/e760a7d3d19669448e8f64482647925d0d43eee5/images/7.2.2.1%20-%20Radarr%20-%20add%20download%20client%20(QBittorrent).png)
+
+Configure the following settings:
+
+| Field | Value |
+|---|---|
+| Name | `qBittorrent` |
+| Host | `192.168.1.229` (Your Jellyfin VM's LAN IP) |
+| Port | `8080` |
+| Use SSL | `Disabled` |
+| URL Base | Leave Empty |
+| API Keys | Leave Empty |
+| Username | Your qBittorrent Web UI username |
+| Password | Your qBittorrent Web UI password |
+| Category | `radarr` |
+| Post-Import Category | Leave empty |
+
+Leave all other settings at their default values.
+
+**Note:** Use the VM's LAN IP address and port `8080`, which is exposed through **Gluetun**. DO NOT use `localhost`, as **Sonarr** runs in a separate container.
+
+Click **Test** to verify the connection. If successful, click **Save**.
+
+![Radarr - added download client (QBittorrent)](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/e760a7d3d19669448e8f64482647925d0d43eee5/images/7.2.2.2%20-%20Radarr%20-%20add%20download%20client%20(QBittorrent).png)
+
+You should now see **qBittorrent** listed under **Download Clients**.
+
+![Radarr - added download client](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/cf9d23829fdee7962334ad9819d479fb234421a8/images/7.2.2.3%20-%20Radarr%20-%20new%20download%20client%20(QBittorrent).png)
+
+#### 7.2.3 Connect Radarr to Prowlarr
+
+**In Radarr Web UI:**
+* Open `Settings` → `General`
+* Scroll down to the `Security` section
+* Find and copy `API Key`
+
+![Radarr's API key location](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/2d7c5bf80948b0ad7d12951b78c89943e79a30e7/images/7.2.3.1%20-%20Prowlarr%20-%20add%20app%20(Radarr%20API).png)
+
+**In Prowlarr Web UI:**
+* Open `Settings` → `Apps`
+* Click **`+`**
+* Select `Sonarr`
+
+![Prowlarr - add Radarr app](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/2d7c5bf80948b0ad7d12951b78c89943e79a30e7/images/7.2.3.2%20-%20Prowlarr%20-%20add%20app%20%20(Radarr%20API).png)
+
+| Field | Value |
+|---|---|
+| Name | `Radarr` |
+| Sync Level | `Full Sync` |
+| Prowlarr Server | Leave default |
+| Radarr Server | `http://192.168.1.229:7878` (Jellyfin VM's LAN IP and Radarr's port) |
+| API Key | _Paste the API Key copied from Radarr_ |
+
+Leave all other settings at their default values.
+
+Click **Test** to check the connection. If successful, click **Save**.
+
+![Prowlarr - add Radarr's API and IP]()
