@@ -1950,6 +1950,8 @@ After saving, you can assign the flaresolverr tag to any indexer that requires C
 
 [Servarr Wiki - Prowlarr Quick Start Guide](https://wiki.servarr.com/prowlarr/quick-start-guide?utm_source=chatgpt.com)
 
+</details>
+
 Once you add indexers to **Prowlarr**, they should automatically appear in both **Sonarr** and **Radarr**. You don't need to add them manually to each application.
 
 ![Linked Indexers across all ARR tools](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1568f15902bb3a615afa17134268f7599f63157b/images/7.3.2.5%20-%20Linked%20Indexers%20across%20all%20ARR%20tools.png)
@@ -1982,3 +1984,74 @@ Click `Search Monitored`. **Sonarr** will search your configured indexers for th
 For example, Sonarr couldn't find any episodes for **Our Planet**, so they are displayed in red.
 
 ![Error Status of the TV Show](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0e1d241bae219e832b2fe6ba4d28bdc63511c12f/images/8.4%20-%20Error%20Status%20of%20the%20TV%20Show.png)
+
+## 9. Remote Access with Tailscale
+
+### 9.1 Install Tailscale on the Jellyfin VM
+
+**Tailscale** allows you to securely access your Jellyfin server and other ***ARR** services from outside your home network without opening ports on your router.
+
+> I'll quickly go over the basic commands here. If you need a more detailed walkthrough, check out my [Tailscale Deployment Guide](https://github.com/MikeMilenk/Installing-Tailscale-on-Proxmox.git).
+
+Install **Tailscale** on the Jellyfin VM:
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+```
+
+Start **Tailscale** and connect the VM to your account:
+
+```bash
+sudo tailscale up
+```
+
+Follow the authentication link shown in the terminal and log in to your **Tailscale** account.
+
+### 9.2 Accessing Services Remotely
+
+Once connected to **Tailscale**, you can access your services using the VM's Tailscale IP and the corresponding port.
+
+For example, if your Tailscale IP is 100.x.x.x:
+
+- Jellyfin: http://100.x.x.x:8096
+- Sonarr: http://100.x.x.x:8989
+- Radarr: http://100.x.x.x:7878
+- Prowlarr: http://100.x.x.x:9696
+- qBittorrent: http://100.x.x.x:8080
+
+> Make sure Tailscale is installed and connected on both the server and the device you are using.
+>
+> **Tailscale** is available for Windows, macOS, Linux, Android, iOS, and even some smart TVs. [**Download**](tailscale.com/download) the Tailscale app on your device. Sign in using the same Tailscale account as your server.
+
+### 9.3 Connecting Other Devices
+
+[Download](https://jellyfin.org/downloads) the Jellyfin app for your device.
+
+Open a browser or the relevant application and connect using the server's Tailscale IP address.
+
+For example, you can install the Jellyfin app on your phone, laptop, or supported TV device and connect it to your server remotely.
+
+For Jellyfin clients, use the server address: `http://100.x.x.x:8096` For Jellyfin clients, use the server address: `http://100.x.x.x:8096` Replace the example IP with your actual Tailscale IP address.
+
+![Login Window](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/bc994833c828e9e734dc5ea816b3605453ae2e7f/images/9.3.1%20-%20Login%20Window.png)
+
+![Windows App](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/bc994833c828e9e734dc5ea816b3605453ae2e7f/images/9.3.2%20-%20Windows%20App.png)
+
+As you can see, I have the apps installed on my laptopб mobile devices, and TV.
+
+![Smart TV App](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/fd034a331c4478460b57b03ee79aee3fc9ca09e2/images/9.3.3%20-%20Smart%20TV%20App.JPG)
+
+![iPhone App](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/fd034a331c4478460b57b03ee79aee3fc9ca09e2/images/9.3.4%20-%20iPhone%20App.PNG)
+
+## 10. What's Next?
+
+And that's pretty much it! This has probably been the longest and most challenging guide I've created so far. It took quite a bit of time to configure everything, troubleshoot issues, and document the entire process.
+
+There are still a few tools I'd like to deploy and integrate into this setup:
+* Seerr — Provides a simple interface for requesting movies and TV shows, integrating with Jellyfin, Sonarr, and Radarr.
+* Authelia — Adds centralized authentication and access control for web applications.
+* Bazarr — Automatically downloads subtitles for movies and TV shows.
+* Tdarr — Automates media file processing and transcoding to optimize file sizes and formats.
+* Traefik — A reverse proxy that routes requests to different services. It can also handle HTTPS and custom domains. It's optional for now, since Tailscale already provides secure remote access.
+
+I'll deploy these tools as I go and update this guide with new sections and configurations.
