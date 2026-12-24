@@ -1858,3 +1858,71 @@ Click **Test** to check the connection. If successful, click **Save**.
 Both **Sonarr** and **Radarr** have already been successfully synced with **Prowlarr**.
 
 ![Prowlarr - Added apps (Radarr and Sonarr)](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/a2df3280c86894303a317773cdea89b3e7fc8269/images/7.2.3.4%20-%20Prowlarr%20-%20Added%20apps%20(Radarr%20and%20Sonarr).png)
+
+### 7.3 Prowlarr Cofiguration
+
+#### 7.3.1 Add Indexers
+
+**Indexers** are websites that help **Prowlarr** find available movies and TV shows. They provide information about torrents, such as titles, quality, size, and download links.
+
+**Prowlarr** manages these indexers and shares them with **Sonarr** and **Radarr**, so both applications can search for content automatically.
+
+* Open **Prowlarr Web UI**: `http://<your_prowlarr_ip>:9696` (`http://192.168.1.229:9696` in my case)
+* Navigate to `Indexers` → `Add New Indexer`
+* Browse the available indexers and select the ones you want to use.
+
+![Add indexers to Prowlarr](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/935112b316d381f333d54d0557b9f4930e8e5693/images/7.3.1.1%20-%20Prowlarr%20-%20Add%20indexers.png)
+
+![Prowlarr Indexers](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/935112b316d381f333d54d0557b9f4930e8e5693/images/7.3.1.2%20-%20Prowlarr%20-%20Add%20indexers.png)
+
+  As you might have noticed, indexers tagged in 3 privacy levels:
+    - **Public** — anyone can use them with no registration required
+    - **Semi-Private** — кequire registration, just like a regular website.
+    - **Private** — require an invitation from an existing member. Registration alone is not enough.
+
+* Configure indexer you choosed according to its requirements.
+
+  The configuration process may vary slightly depending on the indexer type.
+
+  **Public Indexers**
+    - Select the website from the **Base URL** dropdown (usually there is only one option).
+    - Click **Test**. If a green checkmark appears, the indexer is working. Click **Save**.
+    - If the test fails, the error reason will appear in a red box at the top. In that case, it is usually easier to try another indexer.
+
+    ![Add public indexers](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/07d1c5b9e00458e04a565d0a5fc9f7bbee7de10f/images/7.3.1.3%20-%20Prowlarr%20-%20Add%20public%20indexers.png)
+
+  **Semi-Private Indexers**
+    - First, register on the website. You can usually find its registration page through the **Base URL** dropdown.
+    - Enter your website **username** and **password** in the indexer's settings.
+    ![Add semi-private indexers](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/51bb7527de856171038f7b10210fe24dfa6b4019/images/7.3.1.4%20-%20Prowlarr%20-%20Add%20semi-private%20indexers.png)
+
+    - Some indexers require **cookies** instead of login credentials. The blue information box explains how to obtain them. I'll also show the process below.
+    ![Add semi-private indexers with cookies](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/2013ffab9b6bec4630d1bc437f48c3435087de3e/images/7.3.1.5%20-%20Prowlarr%20-%20Add%20semi-private%20indexers%20with%20cookies.png)
+
+  **Private Indexers**
+    The configuration process is similar to **Semi-Private** Indexers. However, you cannot register without an invitation from an existing member.
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Connecting **FlareSolverr** to **Prowlarr** helps bypass Cloudflare protection (such as CAPTCHAs and "_Verify you are human_" checks) on supported indexers.
+
+Open **Prowlarr Web UI**: http://<your_prowlarr_ip>:9696
+
+* Open `Settings` → `Indexers` → `Indexer Proxies`
+* * Click **`+`**
+* Select `FlareSolverr`
