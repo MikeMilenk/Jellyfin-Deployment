@@ -1835,9 +1835,9 @@ You should now see **qBittorrent** listed under **Download Clients**.
 **In Prowlarr Web UI:**
 * Open `Settings` → `Apps`
 * Click **`+`**
-* Select `Sonarr`
+* Select `Radarr`
 
-![Prowlarr - add Radarr app](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/2d7c5bf80948b0ad7d12951b78c89943e79a30e7/images/7.2.3.2%20-%20Prowlarr%20-%20add%20app%20%20(Radarr%20API).png)
+![Prowlarr - adding app (Radarr)](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/fde58e23b5c03bb5382978c9c70eead216f0a8cb/images/7.2.3.3%20-%20Prowlarr%20-%20adding%20app%20(Radarr).png)
 
 | Field | Value |
 |---|---|
@@ -1851,4 +1851,4 @@ Leave all other settings at their default values.
 
 Click **Test** to check the connection. If successful, click **Save**.
 
-![Prowlarr - add Radarr's API and IP]()
+![Prowlarr - add Radarr's API and IP](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/2d7c5bf80948b0ad7d12951b78c89943e79a30e7/images/7.2.3.2%20-%20Prowlarr%20-%20add%20app%20%20(Radarr%20API).png)
