@@ -1920,10 +1920,65 @@ Both **Sonarr** and **Radarr** have already been successfully synced with **Prow
   
 #### 7.3.2 Add FlareSolver
 
-Connecting **FlareSolverr** to **Prowlarr** helps bypass Cloudflare protection (such as CAPTCHAs and "_Verify you are human_" checks) on supported indexers.
+**FlareSolverr** helps **Prowlarr** access indexer websites protected by Cloudflare. When Cloudflare blocks an automated request, FlareSolverr attempts to solve the challenge (such as CAPTCHAs or "_Verify you are human_" checks) and return the page to **Prowlarr**.
 
 Open **Prowlarr Web UI**: http://<your_prowlarr_ip>:9696
 
 * Open `Settings` → `Indexers` → `Indexer Proxies`
 * Click **`+`**
 * Select `FlareSolverr`
+![Prowlarr - add Flaresolver](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/dcec7952f046f63a49020fcd45deb979d33b6d59/images/7.3.2.1%20-%20Prowlarr%20-%20add%20Flaresolverr.png)
+
+|---|---|
+| Field |	Value |
+| Name | FlareSolverr |
+| Tags |	flaresolverr |
+| Host |	http://localhost:8191 |
+
+![Adding Flaresolverr to Prowlarr](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/dcec7952f046f63a49020fcd45deb979d33b6d59/images/7.3.2.2%20-%20Prowlarr%20-%20add%20Flaresolverr.png)
+
+![Added Flaresolverr](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/024c20ab0e67171a054563e8668b8623b8c99df5/images/7.3.2.3%20-%20Prowlarr%20-%20added%20Flaresolverr.png)
+
+> Important: In our setup, **Prowlarr** and **FlareSolverr** share **Gluetun's** network namespace, so `localhost:8191` is the correct address.
+
+After saving, you can assign the flaresolverr tag to any indexer that requires Cloudflare bypass. This enables FlareSolverr for that indexer.
+
+![Prowlarr - link Flaresolverr to Indexers](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1e33a9fd50692211034960a4841fe5f0e2be6cf4/images/7.3.2.4%20-%20Prowlarr%20-%20link%20Flaresolverr%20to%20Indexers.png)
+
+<details>
+<summary><strong>Source</strong></summary>
+
+[Servarr Wiki - Prowlarr Quick Start Guide](https://wiki.servarr.com/prowlarr/quick-start-guide?utm_source=chatgpt.com)
+
+Once you add indexers to **Prowlarr**, they should automatically appear in both **Sonarr** and **Radarr**. You don't need to add them manually to each application.
+
+![Linked Indexers across all ARR tools](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/1568f15902bb3a615afa17134268f7599f63157b/images/7.3.2.5%20-%20Linked%20Indexers%20across%20all%20ARR%20tools.png)
+
+## 8. Downloading Movies and TV Shows
+
+Now that everything is connected, we can start downloading content.
+
+I'll use "**Suits**" TV Show as an example, but the same process applies to movies in **Radarr**.
+
+> For music, the equivalent application is **Lidarr**, which I haven't deployed because I don't really need music automation.
+
+Open **Sonarr** and navigate to `Series` → `Add New`. Search for the desired TV show and select it from the results.
+
+![Sonarr - adding TV Shows](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0e1d241bae219e832b2fe6ba4d28bdc63511c12f/images/8.1%20-%20Adding%20TV%20Shows.png)
+
+Configure the options if needed and click `Add Series`. The show will now appear in your Series list. Click the show's poster to open its details page.
+
+![Sonarr - added TV Shows](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0e1d241bae219e832b2fe6ba4d28bdc63511c12f/images/8.2%20-%20Added%20TV%20Shows.png)
+
+Click `Search Monitored`. **Sonarr** will search your configured indexers for the monitored episodes. If it finds a suitable release, it will automatically send it to **qBittorrent** and add it to the download queue. Once a download is complete, **Sonarr** automatically imports it into your TV library.
+
+![Status of the TV Show](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0e1d241bae219e832b2fe6ba4d28bdc63511c12f/images/8.3%20-%20Status%20of%20the%20TV%20Show.png)
+
+**Sonarr** uses different colors to show the status of each episode:
+* Green — Successfully downloaded and imported.
+* Purple — Currently downloading.
+* Red — No suitable release was found on the configured indexers.
+
+For example, Sonarr couldn't find any episodes for **Our Planet**, so they are displayed in red.
+
+![Error Status of the TV Show](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/0e1d241bae219e832b2fe6ba4d28bdc63511c12f/images/8.4%20-%20Error%20Status%20of%20the%20TV%20Show.png)
