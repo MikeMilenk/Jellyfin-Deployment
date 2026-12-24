@@ -1725,6 +1725,12 @@ Leave all other settings at their default values.
 
 Click **Test** to verify the connection. If successful, click **Save**.
 
+![Sonarr - add new download client](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/ebb0194f3f358c9690156d5c6e4e3460c33580a1/images/7.1.2.3%20-%20Sonarr%20-%20add%20new%20download%20client%20(QBittorrent).png)
+
+You should now see **qBittorrent** listed under **Download Clients**.
+
+![Sonarr - added download client](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/e2bdb2eacbb7e0134444cb795d55cc84f88313f1/images/7.1.2.4%20-%20Sonarr%20-%20new%20download%20client%20(QBittorrent).png)
+
 The `tv-sonarr` category allows **Sonarr** to identify and manage its own downloads in qBittorrent.
 
 #### 7.1.3 Connect Sonarr to Prowlarr
@@ -1736,7 +1742,7 @@ We connect **Prowlarr** to **Sonarr** so that **Sonarr** automatically gets its 
 * Scroll down to the `Security` section
 * Find and copy `API Key`
 
-![Sonarr's API key location](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f9bf575547951d927223532c72d2553e24ff0028/images/7.1.3.1%20-%20Sonarr%20-%20Finding%20API.png)
+![Sonarr's API key location](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/629ec8db8ead9bbb2f606f327b70d85a4f368356/images/7.1.3.1%20-%20Finding%20Sonarr%20API.png)
 
 **In Prowlarr Web UI:**
 * Open `Settings` → `Apps`
