@@ -1896,28 +1896,32 @@ Both **Sonarr** and **Radarr** have already been successfully synced with **Prow
     - Enter your website **username** and **password** in the indexer's settings.
     ![Add semi-private indexers](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/51bb7527de856171038f7b10210fe24dfa6b4019/images/7.3.1.4%20-%20Prowlarr%20-%20Add%20semi-private%20indexers.png)
 
-    - Some indexers require **cookies** instead of login credentials. The blue information box explains how to obtain them. I'll also show the process below.
+    - Some indexers require **cookies** instead of login credentials. The blue information box explains how to obtain them. However, I'll show the process below.
     ![Add semi-private indexers with cookies](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/2013ffab9b6bec4630d1bc437f48c3435087de3e/images/7.3.1.5%20-%20Prowlarr%20-%20Add%20semi-private%20indexers%20with%20cookies.png)
+
+  <details>
+  <summary><strong>How to Get Cookies</strong></summary>
+
+  1. Open the indexer website and **log in** to your account first
+  2. Ppen Developer Tools (press `F12`)
+  3. Go to the `Network` tab
+  4. Click on the `Doc` (Chrome) or `HTML` (Firefox) button.
+  5. Refresh the page to see new entries and click the 1st one.
+  6. Select the `Headers` on the right panel and expand `Request Headers` tab.
+  7. Find the `cookie` tab and copy all the cookie names and values after `cookie:`
+  8. Paste these values while configuring Indexer.
+
+  ![Find Indexer Cookies](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/5d2e5fe791d6c8ab6547a4c1dc012b4cfcb011c5/images/7.3.1.6%20-%20Find%20Indexer%20Cookies.png)
+
+  > Keep your cookies private. They provide access to your account, just like a password.
+  
+  </details>
 
   **Private Indexers**
     The configuration process is similar to **Semi-Private** Indexers. However, you cannot register without an invitation from an existing member.
   
   
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#### 7.3.2 Add FlareSolver
 
 Connecting **FlareSolverr** to **Prowlarr** helps bypass Cloudflare protection (such as CAPTCHAs and "_Verify you are human_" checks) on supported indexers.
 
