@@ -1749,7 +1749,7 @@ We connect **Prowlarr** to **Sonarr** so that **Sonarr** automatically gets its 
 * Click **`+`**
 * Select `Sonarr`
 
-![Prowlarr - add Sonarr app](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/f9bf575547951d927223532c72d2553e24ff0028/images/7.1.3.2%20-%20Prowlarr%20-%20add%20app%20(Sonarr).png)
+![Prowlarr - add Sonarr app](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/229fd3f31f4fdc498a5a52ea1cd8dc7e27239daa/images/7.1.3.2%20-%20Prowlarr%20-%20adding%20app%20(Sonarr).png)
 
 | Field | Value |
 |---|---|
