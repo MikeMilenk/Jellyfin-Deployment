@@ -12,7 +12,7 @@ As I add more tools and expand my media server setup, I will continue updating t
 
 ## Table of Contents
 
-- [**1. Creating new VM in Proxmox**](#1-creating-new-vm-in-proxmox)
+- [**1. Creating a New VM in Proxmox**](#1-creating-new-vm-in-proxmox)
 - [**2. Installing Ubuntu Server**](#2-installing-ubuntu-server)
   - [2.1 Network Configuration](#21-network-configuration)
   - [2.2 Storage Configuration](#22-storage-configuration)
@@ -57,23 +57,40 @@ As I add more tools and expand my media server setup, I will continue updating t
     - [6.4.3 Starting the qBittorrent Container](#643-starting-the-qbittorrent-container)
     - [6.4.4 Accessing the qBittorrent Web Interface](#644-accessing-the-qbittorrent-web-interface)
     - [6.4.5 Configuring New Credentials and Download Paths](#645-configuring-new-credentials-and-download-paths)
-  - [6.5 Routing qBittorrent Through a VPN](#65-routing-qbittorrent-through-a-vpn-optional-advanced-setup)
+  - [6.5 Routing qBittorrent Through a VPN (Optional Advanced Setup)](#65-routing-qbittorrent-through-a-vpn-optional-advanced-setup)
     - [6.5.1 Creating Gluetun Configuration Directory](#651-creating-gluetun-configuration-directory)
     - [6.5.2 Configuring WireGuard](#652-configuring-wireguard)
     - [6.5.3 Updating the Docker Compose File](#653-updating-the-docker-compose-file)
     - [6.5.4 Starting Updated qBittorrent Container](#654-starting-updated-qbittorrent-container)
     - [6.5.5 Verifying the VPN Connection](#655-verifying-the-vpn-connection)
     - [6.5.6 Testing the Kill Switch](#656-testing-the-kill-switch)
-    - [6.5.7 Troubleshooting: No Internet After Restarting Gluetun](#657-troubleshooting-no-internet-access-after-restarting-gluetun)
+    - [6.5.7 Troubleshooting: No Internet Access After Restarting Gluetun](#657-troubleshooting-no-internet-access-after-restarting-gluetun)
   - [6.6 FlareSolverr Deployment](#66-flaresolverr-deployment)
     - [6.6.1 Option 1: Separate Compose Project](#661-option-1-deploy-flaresolverr-in-a-separate-docker-compose-project)
     - [6.6.2 Option 2: Existing qBittorrent Compose Project](#662-option-2-deploy-flaresolverr-in-existing-qbittorrent-compose-project)
-
-
-
-  - [6.7 Integrating the Media Automation Stack](#67-integrating-the-media-automation-stack)
-    - [6.7.1 Configuring Sonarr Root Folder](#671-configuring-sonarr-root-folder)
-    - [6.7.2 Configuring Radarr Root Folder](#672-configuring-radarr-root-folder)
+  - [6.7 Prowlarr Deployment (VPN-Routed Setup)](#67-prowlarr-deployment-vpn-routed-setup)
+    - [6.7.1 Creating the Configuration Directory](#671-create-the-configuration-directory)
+    - [6.7.2 Adding Prowlarr to qBittorrent Docker Compose](#672-adding-prowlarr-to-qbittorrent-docker-compose)
+    - [6.7.3 Starting the Prowlarr Container](#673-start-the-prowlarr-container)
+    - [6.7.4 Accessing the Prowlarr Web Interface](#674-accessing-the-prowlarr-web-interface)
+- [**7. Integrating the Media Automation Stack**](#7-integrating-the-media-automation-stack)
+  - [7.1 Sonarr Configuration](#71-sonarr-configuration)
+    - [7.1.1 Add Root Folder](#711-add-root-folder)
+    - [7.1.2 Add Download Client](#712-add-download-client)
+    - [7.1.3 Connect Sonarr to Prowlarr](#713-connect-sonarr-to-prowlarr)
+  - [7.2 Radarr Configuration](#72-radarr-configuration)
+    - [7.2.1 Add Root Folder](#721-add-root-folder)
+    - [7.2.2 Add Download Client](#722-add-download-client)
+    - [7.2.3 Connect Radarr to Prowlarr](#723-connect-radarr-to-prowlarr)
+  - [7.3 Prowlarr Configuration](#73-prowlarr-configuration)
+    - [7.3.1 Add Indexers](#731-add-indexers)
+    - [7.3.2 Add FlareSolverr](#732-add-flaresolverr)
+- [**8. Downloading Movies and TV Shows**](#8-downloading-movies-and-tv-shows)
+- [**9. Remote Access with Tailscale**](#9-remote-access-with-tailscale)
+  - [9.1 Install Tailscale on the Jellyfin VM](#91-install-tailscale-on-the-jellyfin-vm)
+  - [9.2 Accessing Services Remotely](#92-accessing-services-remotely)
+  - [9.3 Connecting Other Devices](#93-connecting-other-devices)
+- [**10. What's Next?**](#10-whats-next)
 
 ## 1. Creating new VM in Proxmox
 
