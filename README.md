@@ -2059,13 +2059,13 @@ Open a browser or the relevant application and connect using the server's Tailsc
 
 For example, you can install the Jellyfin app on your phone, laptop, or supported TV device and connect it to your server remotely.
 
-For Jellyfin clients, use the server address: `http://100.x.x.x:8096` For Jellyfin clients, use the server address: `http://100.x.x.x:8096` Replace the example IP with your actual Tailscale IP address.
+For Jellyfin clients, use the server address: `http://100.x.x.x:8096`. Replace the example IP with your actual Tailscale IP address.
 
 ![Login Window](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/bc994833c828e9e734dc5ea816b3605453ae2e7f/images/9.3.1%20-%20Login%20Window.png)
 
 ![Windows App](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/bc994833c828e9e734dc5ea816b3605453ae2e7f/images/9.3.2%20-%20Windows%20App.png)
 
-As you can see, I have the apps installed on my laptopб mobile devices, and TV.
+As you can see, I have the apps installed on my laptop, mobile devices, and TV.
 
 ![Smart TV App](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/fd034a331c4478460b57b03ee79aee3fc9ca09e2/images/9.3.3%20-%20Smart%20TV%20App.JPG)
 
