@@ -197,7 +197,8 @@ As with the previous section, you can find a detailed step-by-step guide **[ther
 - Use the entire 64 GB virtual disk.
 - LVM group: `Disabled`
 
-> **NOTE: The dedicated media HDD will be configured separately later. Do not format it during the Ubuntu installation!**
+> [!CAUTION]
+> The dedicated media HDD will be configured separately later. Do not format it during the Ubuntu installation!
 
 Then create a username and password and skip Ubuntu Pro option. Install OpenSSH server, snaps leave the default. Start the Ubuntu Server installation and reboot the virtual machine once the installation is complete.
 
@@ -261,6 +262,7 @@ In my case, the command was:
 qm set 113 --scsi1 /dev/disk/by-id/ata-WDC_WD8002FZWX-00BKUA0_WD-AC07HXLL-part2,backup=0
 ```
 
+> [!TIP]
 > `scsi1` was the next available SCSI slot, so I used it to attach the additional partition. The existing system disk remains connected through `scsi0`.
 >
 > You can check which SCSI slots are already in use by opening your VM → Hardware. Look for existing Hard Disk entries (such as `scsi0`, `scsi1`, etc.). Use the next available SCSI slot when attaching an additional disk or partition.
@@ -277,7 +279,8 @@ lsblk -f
 
 In my actual deployment, the media disk appeared inside Ubuntu as `/dev/sdb`.
 
-> **Important:** `/dev/sdb` is the device name observed inside my VM. Always check your own output before running disk commands. In my setup, the Ubuntu system disk appeared as `/dev/sda`, while the attached media disk appeared as `/dev/sdb`. Your device names may be different.
+> [!NOTE]
+> `/dev/sdb` is the device name observed inside my VM. Always check your own output before running disk commands. In my setup, the Ubuntu system disk appeared as `/dev/sda`, while the attached media disk appeared as `/dev/sdb`. Your device names may be different.
 
 ### 3.3 Create a new Mount Point
 
@@ -408,10 +411,12 @@ Run the script with administrator privileges. It will configure the official Jel
 sudo bash install-debuntu.sh
 ```
 
+> [!TIP]
 > After verifying the checksum and completing the installation, I removed the downloaded installation files to keep my home directory clean. This step is optional and does not affect Jellyfin:
-  ```bash
-  rm install-debuntu.sh install-debuntu.sh.sha256sum
-  ```
+>
+> ```bash
+> rm install-debuntu.sh install-debuntu.sh.sha256sum
+> ```
 
 ### 4.3 Start and Enable the Service
 
@@ -671,9 +676,8 @@ cd /opt/sonarr && sudo docker compose up -d
 
 ![Start Sonarr Docker Container](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/85904174b34f10f414bf9d75843c87264a0b817b/images/6.1.3%20-%20Start%20Sonarr%20container.png)
 
-> `docker compose up` creates and starts the container using the configuration in `docker-compose.yml`.
-> `-d` runs the container in the background, allowing it to continue running after you close the terminal.
-> Docker will automatically download the **Sonarr** image if it is not already available locally.
+> [!TIP]
+> `docker compose up` creates and starts the container using the configuration in `docker-compose.yml`. `-d` runs the container in the background, allowing it to continue running after you close the terminal. Docker will automatically download the Sonarr image if it is not already available locally.
 
 #### 6.1.4 Accessing the Sonarr Web Interface
 
@@ -787,11 +791,12 @@ After completing the authentication setup, the Radarr Web UI should open.
 | [**1. Deploy Prowlarr in a separate Docker Compose project**](#631-creating-prowlarr-configuration-directory)| Create a dedicated directory, such as `/opt/prowlarr`, and manage it using its own `docker-compose.yml`, just like Sonarr and Radarr. **Prowlarr** runs in its own container without routing its traffic through a VPN. |
 | [**2. Deploy Prowlarr in existing qBittorrent Compose Project**](#67-prowlarr-deployment-vpn-routed-setup) | Add **Prowlarr** as another service to `/opt/qbittorrent/docker-compose.yml`. **Prowlarr** runs alongside **qBittorrent** and routes its network traffic through the VPN. |
 
-> **IMPORTANT NOTE:** This section describes **Option 1** – the standalone **Prowlarr** deployment, which runs in its own Docker container without a VPN.
+> [!IMPORTANT]
+> This section describes Option 1 – the standalone Prowlarr deployment, which runs in its own Docker container without a VPN.
 >
 > If you plan to route your entire media automation stack through a VPN (which is highly recommended), you can skip this section.
 >
-> I chose **Option 2** and will deploy **Prowlarr** inside the existing **qBittorrent Docker Compose** project later in this guide. First, we need to configure the VPN and connect qBittorrent to it. We will do this in the next section. Once everything is set up, we can then add **Prowlarr** and route its traffic through the same VPN.
+> I chose Option 2 and will deploy Prowlarr inside the existing qBittorrent Docker Compose project later in this guide. First, we need to configure the VPN and connect qBittorrent to it. We will do this in the next section. Once everything is set up, we can then add Prowlarr and route its traffic through the same VPN.
 
 #### 6.3.1 Creating Prowlarr Configuration Directory
 
@@ -997,7 +1002,8 @@ cd /opt/gluetun
 
 For this setup, I'll be using **Mullvad VPN** as my VPN provider.
 
-> One thing worth mentioning is that **Mullvad** doesn't support port forwarding. This may affect torrenting, as some peers may not be able to establish incoming connections to qBittorrent.
+> [!NOTE]
+> One thing worth mentioning is that Mullvad doesn't support port forwarding. This may affect torrenting, as some peers may not be able to establish incoming connections to qBittorrent.
 >
 > However, this has not been a major issue in my setup. After approximately 1 month of use, I haven't noticed any significant problems. I don't really need port forwarding, as I can access the qBittorrent Web UI remotely, even outside my local network, using Tailscale.
 >
@@ -1420,7 +1426,8 @@ The recovery script will now run automatically in the background and reconnect t
 
 **FlareSolverr** is a proxy server designed to help bypass Cloudflare protection and other anti-bot challenges that may prevent automated applications from accessing certain websites.
 
-> **FlareSolverr** DOES NOT guarantee access to every protected website. Some indexers may still be inaccessible.
+> [!WARNING]
+> FlareSolverr DOES NOT guarantee access to every protected website. Some indexers may still be inaccessible.
 
 **Deployment options**
 
@@ -1738,7 +1745,8 @@ Configure the following settings:
 
 Leave all other settings at their default values.
 
-**Note:** Use the VM's LAN IP address and port `8080`, which is exposed through **Gluetun**. DO NOT use `localhost`, as **Sonarr** runs in a separate container.
+> [!IMPORTANT]
+> Use the VM's LAN IP address and port `8080`, which is exposed through Gluetun. DO NOT use `localhost`, as Sonarr runs in a separate container.
 
 Click **Test** to verify the connection. If successful, click **Save**.
 
@@ -1830,7 +1838,8 @@ Configure the following settings:
 
 Leave all other settings at their default values.
 
-**Note:** Use the VM's LAN IP address and port `8080`, which is exposed through **Gluetun**. DO NOT use `localhost`, as **Sonarr** runs in a separate container.
+> [!IMPORTANT]
+> Use the VM's LAN IP address and port `8080`, which is exposed through Gluetun. DO NOT use `localhost`, as Sonarr runs in a separate container.
 
 Click **Test** to verify the connection. If successful, click **Save**.
 
@@ -1924,11 +1933,11 @@ Both **Sonarr** and **Radarr** have already been successfully synced with **Prow
   - Select the `Headers` on the right panel and expand `Request Headers` tab.
   - Find the `cookie` tab and copy all the cookie names and values after `cookie:`
   - Paste these values while configuring Indexer.
-
   ![Find Indexer Cookies](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/5d2e5fe791d6c8ab6547a4c1dc012b4cfcb011c5/images/7.3.1.6%20-%20Find%20Indexer%20Cookies.png)
 
+  > [!CAUTION]
   > Keep your cookies private. They provide access to your account, just like a password.
-  
+
   </details>
 
   **Private Indexers**
@@ -1956,7 +1965,8 @@ Open **Prowlarr Web UI**: http://<your_prowlarr_ip>:9696
 
 ![Added Flaresolverr](https://github.com/MikeMilenk/Jellyfin-Deployment/blob/024c20ab0e67171a054563e8668b8623b8c99df5/images/7.3.2.3%20-%20Prowlarr%20-%20added%20Flaresolverr.png)
 
-> Important: In our setup, **Prowlarr** and **FlareSolverr** share **Gluetun's** network namespace, so `localhost:8191` is the correct address.
+> [!IMPORTANT]
+> In our setup, Prowlarr and FlareSolverr share Gluetun's network namespace, so `localhost:8191` is the correct address.
 
 After saving, you can assign the flaresolverr tag to any indexer that requires Cloudflare bypass. This enables FlareSolverr for that indexer.
 
@@ -1979,7 +1989,8 @@ Now that everything is connected, we can start downloading content.
 
 I'll use "**Suits**" TV Show as an example, but the same process applies to movies in **Radarr**.
 
-> For music, the equivalent application is **Lidarr**, which I haven't deployed because I don't really need music automation.
+> [!NOTE]
+> For music, the equivalent application is Lidarr, which I haven't deployed because I don't really need music automation.
 
 Open **Sonarr** and navigate to `Series` → `Add New`. Search for the desired TV show and select it from the results.
 
