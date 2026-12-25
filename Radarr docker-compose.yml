@@ -1,0 +1,14 @@
+services:
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Regina
+    volumes:
+      - /opt/radarr/config:/config
+      - /mnt/jellyfin:/data
+    ports:
+      - 7878:7878
+    restart: unless-stopped
