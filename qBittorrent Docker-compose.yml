@@ -1,4 +1,3 @@
-```yaml
 services:
   gluetun:
     image: qmcgaw/gluetun:latest
@@ -86,4 +85,3 @@ services:
       - /opt/prowlarr/config:/config
 
     restart: unless-stopped
-```
